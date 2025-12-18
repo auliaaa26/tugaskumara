@@ -1,0 +1,1008 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Kumara</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <style>
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { 
+            font-family: 'Nunito', sans-serif; 
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex; 
+            justify-content: center; 
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .mobile-container {
+            width: 100%; 
+            max-width: 800px; 
+            background-color: #ffffff;
+            min-height: 90vh; 
+            position: relative; 
+            padding: 25px;
+            border-radius: 20px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2); 
+            text-align: center;
+            display: flex; 
+            flex-direction: column; 
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .header-section {
+            width: 100%;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #f0f0f0;
+        }
+
+        .welcome-card {
+            background: linear-gradient(to right, #E6F0FF, #F0F7FF); 
+            border-radius: 15px; 
+            padding: 30px 25px; 
+            width: 100%;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .welcome-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+            background: linear-gradient(to right, #4a90e2, #5cb85c, #ff6b9d);
+        }
+
+        h1 { 
+            color: #4a90e2; 
+            margin-bottom: 10px; 
+            font-weight: 800; 
+            font-size: 2rem;
+            text-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .welcome-subtitle {
+            color: #666; 
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+
+        .user-email-display {
+            background: white; 
+            color: #333; 
+            padding: 12px 20px; 
+            border-radius: 12px; 
+            display: inline-block; 
+            margin: 15px 0 20px 0; 
+            font-weight: bold; 
+            font-size: 1rem;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.08);
+            border: 1px solid #e0e0e0;
+        }
+
+        .btn-logout {
+            background: linear-gradient(to right, #ff6b6b, #ff5252); 
+            color: white; 
+            border: none;
+            padding: 14px 30px; 
+            border-radius: 50px;
+            font-size: 1rem; 
+            font-weight: bold; 
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            gap: 12px;
+            width: 100%;
+            transition: all 0.3s;
+            margin-top: 30px;
+        }
+        
+        .btn-logout:hover { 
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .achievements-title {
+            color: #333;
+            font-size: 1.5rem;
+            margin: 25px 0 20px 0;
+            text-align: left;
+            width: 100%;
+            padding-left: 10px;
+            position: relative;
+        }
+        
+        .achievements-title::after {
+            content: '';
+            position: absolute;
+            left: 10px;
+            bottom: -5px;
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(to right, #4a90e2, transparent);
+            border-radius: 3px;
+        }
+
+        .menu-grid {
+            display: grid; 
+            grid-template-columns: repeat(3, 1fr); 
+            gap: 20px; 
+            width: 100%;
+            margin-bottom: 30px;
+        }
+        
+        .achievement-item {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            border: 2px solid #e8e8e8;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            min-height: 200px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .achievement-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+        
+        .achievement-angka::before {
+            background: linear-gradient(to right, #4a90e2, #5bc0de);
+        }
+        
+        .achievement-warna::before {
+            background: linear-gradient(to right, #ff6b9d, #ffa36c);
+        }
+        
+        .achievement-hewan::before {
+            background: linear-gradient(to right, #5cb85c, #28a745);
+        }
+        
+        .achievement-item:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+        }
+        
+        .achievement-icon {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            width: 70px;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            margin-top: 10px;
+        }
+        
+        .achievement-angka .achievement-icon {
+            background: linear-gradient(135deg, #E6F0FF, #D4E6FF);
+            color: #4a90e2;
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.2);
+        }
+        
+        .achievement-warna .achievement-icon {
+            background: linear-gradient(135deg, #FFF0F5, #FFE8F0);
+            color: #ff6b9d;
+            box-shadow: 0 5px 15px rgba(255, 107, 157, 0.2);
+        }
+        
+        .achievement-hewan .achievement-icon {
+            background: linear-gradient(135deg, #F0FFE6, #E8FFD4);
+            color: #5cb85c;
+            box-shadow: 0 5px 15px rgba(92, 184, 92, 0.2);
+        }
+        
+        .achievement-name {
+            font-size: 1.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .stars-display {
+            display: flex;
+            gap: 8px;
+            margin: 15px 0;
+            justify-content: center;
+        }
+        
+        .star-achievement {
+            width: 32px;
+            height: 32px;
+            font-size: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s;
+        }
+        
+        .star-achievement.filled {
+            color: #FFD700;
+            text-shadow: 0 0 10px rgba(255, 215, 0, 0.5);
+            animation: starPulse 1s infinite alternate;
+        }
+        
+        .star-achievement.empty {
+            color: #E0E0E0;
+        }
+        
+        @keyframes starPulse {
+            0% { transform: scale(1); }
+            100% { transform: scale(1.1); }
+        }
+        
+        .achievement-score {
+            font-size: 1rem;
+            color: #666;
+            margin-top: 5px;
+            text-align: center;
+            font-weight: 600;
+        }
+        
+        .last-played {
+            font-size: 0.8rem;
+            color: #888;
+            margin-top: 8px;
+            font-style: italic;
+        }
+        
+        .no-data {
+            color: #999;
+            font-style: italic;
+            font-size: 0.9rem;
+        }
+        
+        .loading {
+            opacity: 0.7;
+        }
+        
+        .loading::after {
+            content: '...';
+            animation: loadingDots 1.5s infinite;
+        }
+        
+        @keyframes loadingDots {
+            0%, 20% { content: '.'; }
+            40% { content: '..'; }
+            60%, 100% { content: '...'; }
+        }
+        
+        .refresh-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #4a90e2;
+            color: white;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(74, 144, 226, 0.3);
+            z-index: 100;
+            border: none;
+            font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+        
+        .refresh-btn:hover {
+            transform: rotate(180deg);
+            background: #357abd;
+        }
+        
+        .status-indicator {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: bold;
+            z-index: 100;
+            background: rgba(255,255,255,0.9);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .status-online {
+            color: #28a745;
+            border: 1px solid #28a745;
+        }
+        
+        .status-offline {
+            color: #dc3545;
+            border: 1px solid #dc3545;
+        }
+        
+        .status-loading {
+            color: #ffc107;
+            border: 1px solid #ffc107;
+        }
+        
+        .firebase-error {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+            border-left: 4px solid #dc3545;
+            text-align: left;
+            display: none;
+        }
+        
+        .firebase-error.show {
+            display: block;
+        }
+
+        @media (max-width: 768px) {
+            .menu-grid {
+                grid-template-columns: 1fr;
+                gap: 15px;
+            }
+            
+            .mobile-container {
+                padding: 15px;
+                min-height: auto;
+                border-radius: 15px;
+            }
+            
+            .welcome-card {
+                padding: 25px 20px;
+            }
+            
+            h1 {
+                font-size: 1.7rem;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+            
+            .mobile-container {
+                padding: 15px 10px;
+            }
+            
+            .achievement-item {
+                padding: 15px;
+                min-height: 180px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="status-indicator" id="statusIndicator">
+        <i class="fas fa-circle"></i> <span id="statusText">Menyambungkan...</span>
+    </div>
+    
+    <button class="refresh-btn" onclick="loadAchievements(true)">
+        <i class="fas fa-sync-alt"></i>
+    </button>
+
+    <div class="mobile-container">
+        <div class="header-section">
+            <div class="welcome-card">
+                <h1>Selamat Datang! 👋</h1>
+                <p class="welcome-subtitle">Lihat pencapaian belajar Anda di sini</p>
+                
+                <div id="user-email" class="user-email-display">
+                    <i class="fas fa-spinner fa-spin"></i> Memuat data user...
+                </div>
+                
+                <div id="user-info" style="font-size: 0.9rem; color: #666;">
+                    Total game dimainkan: <span id="total-games">0</span>
+                </div>
+            </div>
+        </div>
+
+        <h2 class="achievements-title">Pencapaian Belajar</h2>
+        
+        <div id="firebaseError" class="firebase-error">
+            <strong><i class="fas fa-exclamation-triangle"></i> Koneksi Terbatas</strong>
+            <p id="errorMessage">Menggunakan data offline. Skor akan disimpan lokal dan disinkronisasi nanti.</p>
+        </div>
+        
+        <div class="menu-grid">
+            <!-- Achievement Game Angka -->
+            <div class="achievement-item achievement-angka">
+                <div class="achievement-icon">
+                    <i class="fas fa-calculator"></i>
+                </div>
+                <div class="achievement-name">Angka</div>
+                <div class="stars-display" id="stars-angka">
+                    <div class="star-achievement empty">☆</div>
+                    <div class="star-achievement empty">☆</div>
+                    <div class="star-achievement empty">☆</div>
+                </div>
+                <div class="achievement-score" id="score-angka">Belum dimainkan</div>
+                <div class="last-played" id="last-played-angka"></div>
+            </div>
+            
+            <!-- Achievement Game Warna -->
+            <div class="achievement-item achievement-warna">
+                <div class="achievement-icon">
+                    <i class="fas fa-palette"></i>
+                </div>
+                <div class="achievement-name">Warna</div>
+                <div class="stars-display" id="stars-warna">
+                    <div class="star-achievement empty">☆</div>
+                    <div class="star-achievement empty">☆</div>
+                    <div class="star-achievement empty">☆</div>
+                </div>
+                <div class="achievement-score" id="score-warna">Belum dimainkan</div>
+                <div class="last-played" id="last-played-warna"></div>
+            </div>
+            
+            <!-- Achievement Game Hewan -->
+            <div class="achievement-item achievement-hewan">
+                <div class="achievement-icon">
+                    <i class="fas fa-paw"></i>
+                </div>
+                <div class="achievement-name">Hewan</div>
+                <div class="stars-display" id="stars-hewan">
+                    <div class="star-achievement empty">☆</div>
+                    <div class="star-achievement empty">☆</div>
+                    <div class="star-achievement empty">☆</div>
+                </div>
+                <div class="achievement-score" id="score-hewan">Belum dimainkan</div>
+                <div class="last-played" id="last-played-hewan"></div>
+            </div>
+        </div>
+        
+        <div style="width: 100%; margin-top: 20px; padding: 15px; background: #f8f9fa; border-radius: 10px;">
+            <h4 style="color: #333; margin-bottom: 10px;">📊 Statistik Pembelajaran</h4>
+            <div style="display: flex; justify-content: space-between; text-align: center;">
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #4a90e2;" id="total-stars">0</div>
+                    <div style="font-size: 0.8rem; color: #666;">Total Bintang</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #5cb85c;" id="games-played">0</div>
+                    <div style="font-size: 0.8rem; color: #666;">Game Dimainkan</div>
+                </div>
+                <div>
+                    <div style="font-size: 1.5rem; font-weight: bold; color: #ff6b9d;" id="average-score">0</div>
+                    <div style="font-size: 0.8rem; color: #666;">Rata-rata</div>
+                </div>
+            </div>
+        </div>
+
+        <button class="btn-logout" onclick="logout()">
+            <i class="fa-solid fa-right-from-bracket"></i> Keluar (Logout)
+        </button>
+    </div>
+
+    <script>
+        // ===============================
+        // 1. KONFIGURASI FIREBASE
+        // ===============================
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLKm0aIWoGzjExMfKO76FuPbud817HbL8",
+            authDomain: "kumara-53bb1.firebaseapp.com",
+            projectId: "kumara-53bb1",
+            storageBucket: "kumara-53bb1.appspot.com",
+            messagingSenderId: "888424573775",
+            appId: "1:888424573775:web:7dd032b68b5670da85733a",
+            measurementId: "G-KMB6V21ENT"
+        };
+
+        // ===============================
+        // 2. INISIALISASI FIREBASE
+        // ===============================
+        let firebaseApp, auth, db;
+        let firebaseAvailable = false;
+        let currentUser = null;
+        
+        try {
+            if (!firebase.apps.length) {
+                firebaseApp = firebase.initializeApp(firebaseConfig);
+            } else {
+                firebaseApp = firebase.app();
+            }
+            
+            auth = firebase.auth();
+            db = firebase.firestore();
+            firebaseAvailable = true;
+            
+            console.log("✅ Firebase initialized successfully");
+            updateStatus("Terhubung ke Firebase", "online");
+            
+        } catch (error) {
+            console.error("❌ Firebase initialization error:", error);
+            firebaseAvailable = false;
+            updateStatus("Mode Offline", "offline");
+            
+            // Tampilkan pesan error
+            document.getElementById('firebaseError').classList.add('show');
+            document.getElementById('errorMessage').textContent = 
+                "Firebase tidak dapat diinisialisasi. Data akan disimpan dan ditampilkan dari localStorage.";
+        }
+
+        // ===============================
+        // 3. FUNGSI BANTUAN
+        // ===============================
+        
+        // Update status indicator
+        function updateStatus(message, type) {
+            const indicator = document.getElementById('statusIndicator');
+            const text = document.getElementById('statusText');
+            
+            indicator.className = `status-indicator status-${type}`;
+            text.textContent = message;
+            
+            const icon = indicator.querySelector('i');
+            if (type === 'online') {
+                icon.style.color = '#28a745';
+            } else if (type === 'offline') {
+                icon.style.color = '#dc3545';
+            } else {
+                icon.style.color = '#ffc107';
+            }
+        }
+        
+        // Format tanggal
+        function formatDate(dateInput) {
+            try {
+                let date;
+                
+                // Handle berbagai format tanggal dari Firebase
+                if (dateInput && dateInput.toDate) {
+                    date = dateInput.toDate();
+                } else if (typeof dateInput === 'string') {
+                    date = new Date(dateInput);
+                } else if (dateInput && dateInput.seconds) {
+                    date = new Date(dateInput.seconds * 1000);
+                } else if (dateInput instanceof Date) {
+                    date = dateInput;
+                } else {
+                    return "";
+                }
+                
+                if (isNaN(date.getTime())) return "";
+                
+                return date.toLocaleDateString('id-ID', {
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric',
+                    hour: '2-digit',
+                    minute: '2-digit'
+                });
+            } catch (error) {
+                console.error("Error formatting date:", error);
+                return "";
+            }
+        }
+        
+        // Hitung statistik
+        function calculateStatistics(achievements) {
+            let totalStars = 0;
+            let gamesPlayed = 0;
+            let totalScore = 0;
+            
+            Object.values(achievements).forEach(game => {
+                const score = parseInt(game.score) || 0;
+                if (score > 0) {
+                    gamesPlayed++;
+                    totalStars += score;
+                    totalScore += score;
+                }
+            });
+            
+            const averageScore = gamesPlayed > 0 ? (totalScore / gamesPlayed).toFixed(1) : 0;
+            
+            return {
+                totalStars,
+                gamesPlayed,
+                averageScore
+            };
+        }
+        
+        // Update statistik
+        function updateStatistics(achievements) {
+            const stats = calculateStatistics(achievements);
+            
+            document.getElementById('total-stars').textContent = stats.totalStars;
+            document.getElementById('games-played').textContent = stats.gamesPlayed;
+            document.getElementById('average-score').textContent = stats.averageScore;
+            document.getElementById('total-games').textContent = stats.gamesPlayed;
+        }
+
+        // ===============================
+        // 4. FUNGSI UTAMA LOAD ACHIEVEMENTS
+        // ===============================
+        async function loadAchievements(forceRefresh = false) {
+            console.log("🔍 Memuat achievements...");
+            
+            if (forceRefresh) {
+                updateStatus("Memperbarui data...", "loading");
+            }
+            
+            // 4.1. Cek status user
+            if (!firebaseAvailable) {
+                console.log("⚠️ Firebase tidak tersedia, menggunakan localStorage");
+                loadFromLocalStorage();
+                return;
+            }
+            
+            currentUser = auth.currentUser;
+            if (!currentUser) {
+                console.log("❌ Tidak ada user yang login");
+                updateStatus("Harap login terlebih dahulu", "offline");
+                setTimeout(() => {
+                    window.location.href = 'Login.html';
+                }, 2000);
+                return;
+            }
+            
+            // Update tampilan user
+            document.getElementById('user-email').innerHTML = 
+                `<i class="fas fa-user-circle"></i> ${currentUser.email}`;
+            
+            try {
+                // 4.2. Coba ambil data dari Firebase
+                const userRef = db.collection('users').doc(currentUser.uid);
+                const doc = await userRef.get();
+                
+                let achievements = {};
+                let needsUpdate = false;
+                
+                if (doc.exists) {
+                    // Data ditemukan di Firebase
+                    console.log("✅ Data ditemukan di Firebase");
+                    const data = doc.data();
+                    achievements = data.achievements || {};
+                    
+                    // Periksa dan perbaiki struktur data jika perlu
+                    if (!achievements.angka) {
+                        achievements.angka = { score: 0, last_played: null };
+                        needsUpdate = true;
+                    }
+                    if (!achievements.warna) {
+                        achievements.warna = { score: 0, last_played: null };
+                        needsUpdate = true;
+                    }
+                    if (!achievements.hewan) {
+                        achievements.hewan = { score: 0, last_played: null };
+                        needsUpdate = true;
+                    }
+                    
+                } else {
+                    // 4.3. DOKUMEN TIDAK ADA - BUAT BARU OTOMATIS
+                    console.log("📝 Dokumen tidak ditemukan, membuat dokumen baru...");
+                    
+                    achievements = {
+                        angka: { score: 0, last_played: null },
+                        warna: { score: 0, last_played: null },
+                        hewan: { score: 0, last_played: null }
+                    };
+                    
+                    // Buat dokumen baru di Firebase
+                    try {
+                        await userRef.set({
+                            email: currentUser.email,
+                            achievements: achievements,
+                            created_at: firebase.firestore.FieldValue.serverTimestamp(),
+                            last_login: firebase.firestore.FieldValue.serverTimestamp()
+                        });
+                        
+                        console.log("✅ Dokumen user baru berhasil dibuat di Firebase");
+                        needsUpdate = false;
+                        
+                    } catch (createError) {
+                        console.error("❌ Gagal membuat dokumen di Firebase:", createError);
+                        // Tetap lanjut dengan data default
+                    }
+                }
+                
+                // 4.4. GABUNGKAN DENGAN DATA LOCALSTORAGE
+                const localData = localStorage.getItem('kumara_achievements');
+                if (localData) {
+                    try {
+                        const localAchievements = JSON.parse(localData);
+                        console.log("📦 Data dari localStorage:", localAchievements);
+                        
+                        // Gabungkan: ambil nilai tertinggi dari Firebase atau localStorage
+                        ['angka', 'warna', 'hewan'].forEach(game => {
+                            const localScore = parseInt(localAchievements[game]?.score) || 0;
+                            const firebaseScore = parseInt(achievements[game]?.score) || 0;
+                            
+                            if (localScore > firebaseScore) {
+                                achievements[game] = {
+                                    score: localScore,
+                                    last_played: localAchievements[game]?.last_played || null
+                                };
+                                needsUpdate = true;
+                                console.log(`🔄 Update ${game}: ${firebaseScore} → ${localScore}`);
+                            }
+                        });
+                        
+                    } catch (parseError) {
+                        console.error("❌ Error parsing localStorage:", parseError);
+                    }
+                }
+                
+                // 4.5. UPDATE FIREBASE JIKA PERLU
+                if (needsUpdate && firebaseAvailable) {
+                    try {
+                        await userRef.set({
+                            achievements: achievements,
+                            updated_at: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                        console.log("✅ Data berhasil disinkronisasi ke Firebase");
+                    } catch (updateError) {
+                        console.error("❌ Gagal update Firebase:", updateError);
+                    }
+                }
+                
+                // 4.6. SIMPAN KE LOCALSTORAGE SEBAGAI BACKUP
+                try {
+                    localStorage.setItem('kumara_achievements', JSON.stringify(achievements));
+                    console.log("✅ Data disimpan ke localStorage");
+                } catch (storageError) {
+                    console.error("❌ Error menyimpan ke localStorage:", storageError);
+                }
+                
+                // 4.7. TAMPILKAN DATA
+                displayAchievements(achievements);
+                updateStatistics(achievements);
+                updateStatus("Data diperbarui", "online");
+                
+                // Sembunyikan error message jika ada
+                document.getElementById('firebaseError').classList.remove('show');
+                
+            } catch (error) {
+                // 4.8. ERROR HANDLING
+                console.error("💥 Error dalam loadAchievements:", error);
+                
+                // Update status
+                updateStatus("Koneksi terbatas", "offline");
+                
+                // Tampilkan pesan error
+                document.getElementById('firebaseError').classList.add('show');
+                document.getElementById('errorMessage').textContent = 
+                    `Error: ${error.message || "Tidak dapat memuat data dari server. Menggunakan data lokal."}`;
+                
+                // Fallback ke localStorage
+                loadFromLocalStorage();
+            }
+        }
+        
+        // ===============================
+        // 5. FALLBACK KE LOCALSTORAGE
+        // ===============================
+        function loadFromLocalStorage() {
+            console.log("📦 Mencoba memuat dari localStorage...");
+            
+            const stored = localStorage.getItem('kumara_achievements');
+            let achievements = {};
+            
+            if (stored) {
+                try {
+                    achievements = JSON.parse(stored);
+                    console.log("✅ Data ditemukan di localStorage:", achievements);
+                } catch (parseError) {
+                    console.error("❌ Error parsing localStorage:", parseError);
+                    achievements = createDefaultAchievements();
+                }
+            } else {
+                console.log("ℹ️ Tidak ada data di localStorage, menggunakan default");
+                achievements = createDefaultAchievements();
+            }
+            
+            displayAchievements(achievements);
+            updateStatistics(achievements);
+        }
+        
+        // Buat data achievements default
+        function createDefaultAchievements() {
+            return {
+                angka: { score: 0, last_played: null },
+                warna: { score: 0, last_played: null },
+                hewan: { score: 0, last_played: null }
+            };
+        }
+        
+        // ===============================
+        // 6. TAMPILKAN DATA DI UI
+        // ===============================
+        function displayAchievements(achievements) {
+            console.log("🎨 Menampilkan achievements:", achievements);
+            
+            const games = [
+                { id: 'angka', name: 'Angka', icon: 'fa-calculator' },
+                { id: 'warna', name: 'Warna', icon: 'fa-palette' },
+                { id: 'hewan', name: 'Hewan', icon: 'fa-paw' }
+            ];
+            
+            games.forEach(game => {
+                const gameData = achievements[game.id] || { score: 0 };
+                const score = parseInt(gameData.score) || 0;
+                const lastPlayed = gameData.last_played;
+                
+                updateGameDisplay(game.id, score, lastPlayed);
+            });
+        }
+        
+        // Update tampilan untuk satu game
+        function updateGameDisplay(gameId, score, lastPlayed) {
+            const starsElement = document.getElementById(`stars-${gameId}`);
+            const scoreElement = document.getElementById(`score-${gameId}`);
+            const lastPlayedElement = document.getElementById(`last-played-${gameId}`);
+            
+            // Update bintang
+            if (starsElement) {
+                starsElement.innerHTML = '';
+                
+                for (let i = 1; i <= 3; i++) {
+                    const star = document.createElement('div');
+                    star.className = `star-achievement ${i <= score ? 'filled' : 'empty'}`;
+                    star.textContent = i <= score ? '⭐' : '☆';
+                    star.style.animationDelay = `${i * 0.2}s`;
+                    starsElement.appendChild(star);
+                }
+            }
+            
+            // Update teks skor
+            if (scoreElement) {
+                if (score > 0) {
+                    scoreElement.textContent = `${score} bintang`;
+                    scoreElement.style.color = 
+                        score === 3 ? '#28a745' : 
+                        score === 2 ? '#17a2b8' : 
+                        '#ffc107';
+                    scoreElement.style.fontWeight = 'bold';
+                } else {
+                    scoreElement.textContent = 'Belum dimainkan';
+                    scoreElement.style.color = '#999';
+                }
+            }
+            
+            // Update waktu terakhir bermain
+            if (lastPlayedElement && lastPlayed) {
+                const formattedDate = formatDate(lastPlayed);
+                if (formattedDate) {
+                    lastPlayedElement.textContent = `Terakhir: ${formattedDate}`;
+                    lastPlayedElement.style.color = '#666';
+                } else {
+                    lastPlayedElement.textContent = '';
+                }
+            }
+            
+            console.log(`✅ ${gameId}: ${score} bintang`);
+        }
+        
+        // ===============================
+        // 7. LISTENER AUTH STATE
+        // ===============================
+        if (firebaseAvailable) {
+            auth.onAuthStateChanged((user) => {
+                if (user) {
+                    console.log("✅ User logged in:", user.email);
+                    currentUser = user;
+                    
+                    // Load achievements setelah login
+                    setTimeout(() => {
+                        loadAchievements();
+                    }, 1000);
+                    
+                    // Auto-refresh setiap 10 detik
+                    setInterval(() => {
+                        loadAchievements();
+                    }, 10000);
+                    
+                } else {
+                    console.log("❌ No user logged in, redirecting...");
+                    updateStatus("Mengarahkan ke login...", "offline");
+                    
+                    setTimeout(() => {
+                        window.location.href = 'Login.html';
+                    }, 1500);
+                }
+            });
+        } else {
+            // Jika Firebase tidak tersedia, langsung load dari localStorage
+            console.log("⚠️ Firebase tidak tersedia, menggunakan data lokal");
+            loadFromLocalStorage();
+            updateStatus("Mode Offline", "offline");
+        }
+        
+        // ===============================
+        // 8. FUNGSI LOGOUT
+        // ===============================
+        function logout() {
+            if (firebaseAvailable && auth.currentUser) {
+                console.log("🚪 Logging out from Firebase...");
+                updateStatus("Logging out...", "loading");
+                
+                auth.signOut().then(() => {
+                    console.log("✅ Logout successful");
+                    window.location.href = 'Login.html';
+                }).catch(error => {
+                    console.error("❌ Logout error:", error);
+                    updateStatus("Logout error", "offline");
+                });
+            } else {
+                console.log("🚪 Redirecting to login (no Firebase auth)");
+                window.location.href = 'Login.html';
+            }
+        }
+        
+        // ===============================
+        // 9. EVENT LISTENERS
+        // ===============================
+        document.addEventListener('visibilitychange', function() {
+            if (!document.hidden) {
+                console.log("🔄 Page visible, refreshing data...");
+                loadAchievements(true);
+            }
+        });
+        
+        // Detect online/offline status
+        window.addEventListener('online', function() {
+            console.log("🌐 Device is online");
+            updateStatus("Menyambungkan...", "loading");
+            loadAchievements(true);
+        });
+        
+        window.addEventListener('offline', function() {
+            console.log("📴 Device is offline");
+            updateStatus("Mode Offline", "offline");
+            document.getElementById('firebaseError').classList.add('show');
+            document.getElementById('errorMessage').textContent = 
+                "Anda sedang offline. Data ditampilkan dari penyimpanan lokal.";
+        });
+        
+        // ===============================
+        // 10. INITIALIZE ON LOAD
+        // ===============================
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log("📱 Dashboard initialized");
+            
+            // Check online status
+            if (!navigator.onLine) {
+                updateStatus("Mode Offline", "offline");
+                document.getElementById('firebaseError').classList.add('show');
+                document.getElementById('errorMessage').textContent = 
+                    "Anda sedang offline. Data ditampilkan dari penyimpanan lokal.";
+            }
+            
+            // If Firebase is not available after 3 seconds, show warning
+            setTimeout(() => {
+                if (!firebaseAvailable) {
+                    updateStatus("Firebase tidak tersedia", "offline");
+                }
+            }, 3000);
+        });
+    </script>
+</body>
+</html>

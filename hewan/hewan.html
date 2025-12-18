@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kartu Hewan</title>
+
+<style>
+    body {
+        margin: 0;
+        padding: 0;
+        background: linear-gradient( #8fd6ff, #ffffff );
+        font-family: Arial, sans-serif;
+        position: relative ;
+        min-height: 436vh;
+    }
+
+    /* =======================
+       DEKORASI BACKGROUND
+       ======================= */
+    .bg-decor {
+        position: absolute; /* AGAR IKUT SCROLL */
+        inset: 0;
+        width: 100%;
+        height: 100vh; /* sesuaikan panjang halaman kamu */
+        z-index: -1;
+        pointer-events: auto;
+    }
+
+    .dekor {
+        position: absolute;
+        width: 280px; /* ubah sesuai ukuran */
+        opacity: 0.95;
+    }
+
+    /* Special style for daun-bg to make it full width and centered at top */
+    .d2 {
+        top: -320px !important;
+        left: 50% !important;
+        transform: translateX(-50%) !important;
+        width: 100% !important;
+        height: auto !important;
+    }
+
+    /* Posisi gambar dekorasi */
+    .d1 { bottom: -2450px; left: 0px; width: 650px; }  /* airterjun-bg.png */
+    .d3 { top: -150px; left: 0px; z-index: -2; }      /* awan-bg - kiri atas, di belakang daun */
+    .d11 { bottom: -350px; left: 0px; }
+    .d4 { top: -150px; right: 100px; }                /* monyet-bg - sebelah kanan dari awan kiri atas */
+    .d7 { bottom: -590px; left: 0px; width: 500px;}                 /* ranting-bg - bawah awan kiri */
+    .d9 { bottom: -1400px; right: 0px; width: 600px; }             /* pohon-bg - kanan bawah */
+    .d10 { bottom: -1800px; left: 0px; width: 750px; }             /* ranting2-bg - bawah kiri pohon-bg */
+    .d12 { top: 30px; left: 120px; width: 1000px; z-index: -1; }    /* burung-bg - di belakang gambar antara cicak dan domba */
+    .d13 { top: 0px; left: 0px; width: 5000px;}      /* panah.png - pengganti tombol panah */
+    .d14 { bottom: -2450px; right: 700px; width: 450px; }                /* papannama-bg - kanan bawah */
+    .d15 { top: 200px; right: 0px; }                /* awan-bg - kanan atas */
+    .d16 { bottom: -700px; right: 0px; } 
+    .d17 { bottom: -2300px; right: 200px; width: 1000px; z-index: -1; }
+
+    /* Game button position */
+    /* Game button position - DIUBAH KE BAWAH TENGAH */
+.d18 { 
+    bottom: -200px;           /* Jarak dari bawah layar */
+    left: 45%;              /* Geser ke tengah */
+    transform: translateX(-50%); /* Penyeimbang agar benar-benar di tengah */
+    z-index: 100; 
+    width: 200px;           /* Sesuaikan ukuran tombol jika perlu */
+}
+
+/* Batu di bawah tombol game */
+.d19 { 
+    bottom: 0px;           /* Sedikit lebih bawah dari tombol */
+    left: 50%; 
+    transform: translateX(-50%); 
+    z-index: 99; 
+    width: 450px;           /* Ukuran batu pengalas */
+}
+
+    /* Animation for game button */
+    @keyframes float {
+        0% { transform: translateY(0px); }
+        50% { transform: translateY(-10px); }
+        100% { transform: translateY(0px); }
+    }
+
+    .floating {
+        animation: float 3s ease-in-out infinite;
+    }
+
+    .popup-overlay {
+        display: none;
+        position: absolute;
+        background-color: rgba(0,0,0,0.5);
+        border-radius: 10px;
+        padding: 15px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        text-align: center;
+        z-index: 10001;
+        min-width: 150px;
+        left: 140px; /* Position to align with the button (taking .d18 positioning into account) */
+        pointer-events: none; /* Allow clicks to pass through when hidden */
+    }
+
+    .popup-content {
+        color: white;
+        font-weight: bold;
+        font-size: 16px;
+    }
+
+.game-btn {
+    pointer-events: auto;
+    z-index: 10;
+    cursor: pointer;
+    transition: transform 0.12s ease, box-shadow 0.12s ease;
+}
+
+.game-btn:hover {
+    transform: scale(1.1);
+}
+
+.game-btn:active {
+    transform: scale(1.1);
+    box-shadow: 0 0 25px rgba(255,255,255,0.9);
+}
+
+    .popup-overlay {
+        display: none;
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 80%;
+        height: 100%;
+        background-color: rgba(0,0,0,0.5);
+        z-index: 2000;
+        justify-content: center;
+        align-items: center;
+    }
+
+    .popup-content {
+        background-color: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+
+    .popup-image {
+        max-width: 80vw;
+        max-height: 80vh;
+    }
+
+
+    /* Rotated cloud style */
+    .cloud-left {
+        transform: scaleX(-1);  /* flip horizontally to rotate direction */
+    }
+
+    .cloud-right {
+        transform: scaleX(1);  /* normal orientation for right-facing cloud */
+    }
+
+    /* HEADER */
+    .header {
+        position: absolute;
+        top: -300px;
+        left: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 10px;
+        z-index: 1000;
+        margin: 20px 0 0 30px;
+    }
+
+    .back-btn {
+        width: 100px;
+        height: 100px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 40px;
+        cursor: pointer;
+        transition: 0.2s;
+    }
+
+    .back-btn:hover {
+        transform: scale(1.1);
+    }
+
+    .arrow-img {
+        width: 200px;
+        height: 100px;
+        object-fit: contain;
+    }
+
+    .title-container {
+        margin-top: -30px;
+        background: #ffdb4d;  /* yellow background */
+        border: 3px solid #ff9933;  /* orange border */
+        border-radius: 30px;  /* oval shape */
+        padding: 5px 20px;
+        display: inline-block;
+        font-weight: bold;
+        font-size: 24px;
+    }
+
+    /* GRID */
+    .container {
+        width: 700px;
+        margin: 320px auto 60px;
+        padding-bottom: 30px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 80px;
+    }
+
+    .card {
+        width: 60%;
+        padding: 20px;
+        background: white;
+        border-radius: 20px;
+        box-shadow: 0 10px 10px rgba(0,0,0,0.2);
+        text-align: center;
+        cursor: pointer;
+        transition: 0.2s;
+        height: 200px;
+        position: relative; /* Change from flex to use absolute positioning for name */
+    }
+    .card:hover {
+        transform: scale(1.05);
+    }
+
+    .card img {
+        width: 130px;
+        height: 130px;
+        object-fit: contain;
+        margin: 10px auto 5px; /* Reduced top margin to make room */
+        display: block;
+    }
+
+    .nama {
+        background: #f7f7f7;
+        border: 3px solid #4d4b49;
+        padding: 15px;
+        border-radius: 15px;
+        font-weight: bold;
+        font-size: 22px;
+        position: absolute;
+        bottom: -15px; /* Position at bottom of card */
+        left: -20px; /* Align with card padding */
+        right: -20px; /* Extend to right edge of card */
+        width: auto;
+        margin: 0; /* Remove default margins */
+    }
+
+    /* Warna frame */
+    .red { border: 45px solid #ff3b3b; }
+    .yellow { border: 45px solid #ffdb4d; }
+    .blue { border: 45px solid #4d79ff; }
+    .green { border: 45px solid #5cc45c; }
+    .purple { border: 45px solid #b366ff; }
+    .orange { border: 45px solid #ff9933; }
+    .brown { border: 45px solid #b5651d; }
+
+</style>
+</head>
+
+<body>
+
+<!-- =======================
+     BACKGROUND GAMBAR
+     ======================= -->
+<div class="bg-decor">
+    <!-- Ganti nama 'airterjun.png' dengan gambar kamu -->
+    <img src="hewan/airterjun-bg.png" class="dekor d1">
+    <img src="hewan/daun-bg.png" class="dekor d2">
+    <img src="hewan/awan-bg.png" class="dekor d3 cloud-left">
+    <img src="hewan/awan-bg.png" class="dekor d11 cloud-left">
+    <img src="hewan/monyet-bg.png" class="dekor d4">
+    <img src="hewan/ranting-bg.png" class="dekor d7">
+    <img src="hewan/pohon-bg.png" class="dekor d9">
+    <img src="hewan/ranting2-bg.png" class="dekor d10">
+    <img src="hewan/burung-bg.png" class="dekor d12">
+    <img src="hewan/papannama-bg.png" class="dekor d14">
+    <img src="hewan/awan-bg.png" class="dekor d15">
+    <img src="hewan/awan-bg.png" class="dekor d16">
+    <img src="hewan/burung-bg.png" class="dekor d17">
+     <img src="hewan/batubg.png" class="dekor d19">
+</div>
+    <a href="gamestart.html" id="gameBtn" title="Klik untuk bermain game">
+        <img src="hewan/ppngame.png" class="dekor d18 floating" id="gameBtnImg"
+             style="cursor: pointer; width: 150px; height: 150px; pointer-events: auto; object-fit: contain; display: block;"
+             title="Klik untuk bermain game">
+    </a>
+
+        <div id="gamePopup" class="popup-overlay">
+        <div class="popup-content">Klik untuk bermain!</div>
+    </div>
+
+<!-- HEADER Atas -->
+<div class="header">
+    <a href="halaman awal.html">
+        <div class="back-btn">
+            <img src="hewan/panah.png" class="arrow-img">
+        </div>
+    </a>
+    <div class="title-container">Animals</div>
+</div>
+
+<!-- KONTEN GRID -->
+<div class="container">
+
+    <div class="card red" onclick="playSound('ayam')">
+        <img src="hewan/ayam.png">
+        <div class="nama">Ayam</div>
+    </div>
+
+    <div class="card yellow" onclick="playSound('bebek')">
+        <img src="hewan/bebek.png">
+        <div class="nama">Bebek</div>
+    </div>
+
+    <div class="card blue" onclick="playSound('cicak')">
+        <img src="hewan/cicak.png">
+        <div class="nama">Cicak</div>
+    </div>
+
+    <div class="card purple" onclick="playSound('domba')">
+        <img src="hewan/domba.png">
+        <div class="nama">Domba</div>
+    </div>
+
+    <div class="card yellow" onclick="playSound('elang')">
+        <img src="hewan/elang.png">
+        <div class="nama">Elang</div>
+    </div>
+
+    <div class="card blue" onclick="playSound('flamingo')">
+        <img src="hewan/flaminggo.png">
+        <div class="nama">Flamingo</div>
+    </div>
+
+    <div class="card orange" onclick="playSound('gajah')">
+        <img src="hewan/gajah.png">
+        <div class="nama">Gajah</div>
+    </div>
+
+    <div class="card blue" onclick="playSound('harimau')">
+        <img src="hewan/harimau.png">
+        <div class="nama">Harimau</div>
+    </div>
+
+    <div class="card green" onclick="playSound('iguana')">
+        <img src="hewan/fish.png">
+        <div class="nama">Ikan</div>
+    </div>
+
+    <div class="card brown" onclick="playSound('jerapah')">
+        <img src="hewan/jerapah.png">
+        <div class="nama">Jerapah</div>
+    </div>
+
+    <div class="card blue" onclick="playSound('kucing')">
+        <img src="hewan/kucing.png">
+        <div class="nama">Kucing</div>
+    </div>
+
+    <div class="card purple" onclick="playSound('lumba')">
+        <img src="hewan/lumba-lumba.png">
+        <div class="nama">Lumba-Lumba</div>
+    </div>
+
+    <div class="card red" onclick="playSound('monyet')">
+        <img src="hewan/monyet.png">
+        <div class="nama">Monyet</div>
+    </div>
+
+    <div class="card green" onclick="playSound('sapi')">
+        <img src="hewan/sapi.png">
+        <div class="nama">Sapi</div>
+    </div>
+
+</div>
+
+<script>
+// Fungsi untuk memutar suara menggunakan Web Speech API
+function playSound(text) {
+    if ('speechSynthesis' in window) {
+        // Batalkan suara yang sedang berjalan agar tidak tumpang tindih
+        window.speechSynthesis.cancel();
+
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.lang = 'id-ID'; // Mengeset ke Bahasa Indonesia
+        utterance.rate = 0.9;     // Kecepatan bicara
+        utterance.pitch = 1.1;    // Nada bicara
+
+        window.speechSynthesis.speak(utterance);
+    }
+}
+
+// Menghubungkan setiap kartu dengan fungsi suara
+document.querySelectorAll(".card").forEach(card => {
+    card.addEventListener("click", function () {
+        // Mengambil teks dari elemen .nama di dalam kartu yang diklik
+        let text = this.querySelector(".nama").innerText;
+        playSound(text);
+    });
+});
+
+// Logic Hover untuk Tombol Game (Tetap dipertahankan sesuai aslimu)
+document.addEventListener('DOMContentLoaded', function() {
+    const gameBtnImg = document.getElementById('gameBtnImg');
+    const gamePopup = document.getElementById('gamePopup');
+
+    if (gameBtnImg && gamePopup) {
+        gameBtnImg.style.setProperty('z-index', '100', 'important');
+
+        gameBtnImg.addEventListener('mouseenter', function() {
+            const rect = this.getBoundingClientRect();
+            const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+
+            gamePopup.style.display = 'block';
+            gamePopup.style.top = (rect.top + scrollTop - 60) + 'px';
+            gamePopup.style.left = (rect.left + rect.width/2 - 75) + 'px';
+            gamePopup.style.setProperty('pointer-events', 'auto', 'important');
+
+            this.style.setProperty('animation', 'none', 'important');
+            this.style.setProperty('transform', 'scale(2.5)', 'important');
+            this.style.setProperty('transition', 'transform 0.3s ease-out', 'important');
+            this.style.setProperty('z-index', '10000', 'important');
+        });
+
+        gameBtnImg.addEventListener('mouseleave', function() {
+            gamePopup.style.display = 'none';
+            this.style.setProperty('transform', 'scale(1)', 'important');
+            this.style.setProperty('transition', 'transform 0.2s ease-in', 'important');
+            setTimeout(() => {
+                this.style.setProperty('animation', 'float 3s ease-in-out infinite', 'important');
+            }, 250);
+            this.style.setProperty('z-index', '100', 'important');
+        });
+    }
+});
+</script>
+
+</body>
+</html>

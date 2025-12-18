@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Selamat Datang di Kumara</title>
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@300;400;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+
+    <style>
+      /* MENGHILANGKAN TAMPILAN SCROLLBAR */
+      ::-webkit-scrollbar {
+        width: 0px;
+        background: transparent;
+        display: none;
+      }
+      html {
+        scrollbar-width: none;
+        -ms-overflow-style: none;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      body {
+        font-family: "Nunito", sans-serif;
+        background-color: #f9f9f9;
+        display: flex;
+        justify-content: center;
+      }
+
+      .mobile-container {
+        width: 100%;
+        max-width: 100%;
+        background-color: #ffffff;
+        min-height: 100vh;
+        position: relative;
+        overflow-x: hidden;
+        box-shadow: 0 0 20px rgba(0, 0, 0, 0.1);
+        padding-bottom: 0px;
+      }
+
+      /* --- Header --- */
+      .header {
+        padding: 20px;
+        position: relative;
+        min-height: 100px;
+      }
+      .logo-area-custom {
+        display: flex;
+        align-items: center;
+        position: relative;
+        width: auto;
+        margin-top: 10px;
+      }
+      .komponen-sayap {
+        width: 55px;
+        height: auto;
+        transform: rotate(-10deg);
+        margin-right: -15px;
+        position: relative;
+        z-index: 1;
+        top: 5px;
+      }
+      .logo-kanan {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        z-index: 2;
+      }
+      .komponen-halo {
+        width: 30px;
+        height: auto;
+        margin-bottom: -8px;
+        transform: rotate(-5deg);
+        margin-left: 5px;
+      }
+      .text-kumara {
+        font-family: "Nunito", sans-serif;
+        font-size: 1.8rem;
+        color: #4a90e2;
+        font-weight: 300;
+        letter-spacing: 1px;
+        margin: 0;
+        line-height: 1;
+      }
+      .deco-lights {
+        position: absolute;
+        top: -10px;
+        right: -10px;
+        width: 150px;
+        z-index: 1;
+      }
+
+      /* --- Hero Section --- */
+      .hero-section {
+        padding: 10px 20px;
+        text-align: center;
+        position: relative;
+        margin-bottom: 40px;
+        display: flex;
+        justify-content: center;
+      }
+      .hero-card {
+        background-color: #e6f0ff;
+        border-radius: 20px;
+        padding: 30px 20px 60px 20px; /* Padding bawah ditambah untuk tombol */
+        position: relative;
+        width: 1000px;
+        z-index: 2;
+      }
+      .hero-title 
+      {
+        font-size: 2.5rem;
+        font-weight: 800;
+        color: #fff;
+        text-shadow: 2px 2px 0px #bcd6ff;
+        letter-spacing: 2px;
+        margin: 15px 0;
+      }
+      .hero-desc {
+        font-size: 0.8rem;
+        color: #666;
+        margin-bottom: 5px;
+      }
+
+      /* TOMBOL MASUK UTAMA */
+      .hero-buttons {
+        position: absolute;
+        bottom: -25px;
+        left: 50%;
+        transform: translateX(-50%);
+        width: 100%;
+        display: flex;
+        justify-content: center;
+      }
+      .btn-start {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border: 4px solid #fff;
+        padding: 12px 40px;
+        border-radius: 50px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 800;
+        font-size: 1.1rem;
+        color: white;
+        text-decoration: none; /* Penting untuk tag <a> */
+        cursor: pointer;
+        box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        transition: all 0.3s;
+        display: inline-block;
+      }
+      .btn-start:hover {
+        transform: translateY(-3px) scale(1.05);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.6);
+      }
+
+      /* Dekorasi */
+      .deco-stars {
+        position: absolute;
+        left: -10px;
+        bottom: -40px;
+        width: 80px;
+        z-index: 1;
+      }
+      .deco-balloon {
+        position: absolute;
+        right: 0px;
+        bottom: -80px;
+        width: 100px;
+        z-index: 3;
+      }
+
+      /* --- Features --- */
+      .features-section {
+        padding: 40px 20px;
+        text-align: center;
+      }
+      .section-title {
+        font-size: 40px;
+        font-weight: 800;
+        margin-bottom: 20px;
+        color: #000;
+        margin-top: 50px;
+      }
+      .features-content {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .features-img-left {
+        width: 45%;
+      }
+      .features-img-left img {
+        width: 100%;
+        height: auto;
+      }
+      .features-list-card {
+        width: 80%;
+        height: 300px;
+        background-color: #e6f0ff;
+        border-radius: 20px 0 0 20px;
+        padding: 20px;
+        margin-right: -20px;
+        text-align: left;
+      }
+      .feature-item {
+        display: flex;
+        align-items: flex-start;
+        margin-bottom: 15px;
+      }
+      .feature-icon {
+        width: 60px;
+        margin-right: 10px;
+      }
+      .feature-text h4 {
+        font-size: 30px;
+        margin-bottom: 2px;
+        margin-top: 20px;
+        color: #333;
+      }
+      .feature-text p {
+        font-size: 0.6rem;
+        color: #666;
+        line-height: 1.2;
+      }
+
+      /* --- Play Section --- */
+      .play-section {
+        padding: 10px 20px;
+        text-align: center;
+        position: relative;
+      }
+      .play-text {
+        font-size: 0.9rem;
+        color: #333;
+        margin-bottom: 10px;
+      }
+      .megaphone-icon {
+        position: absolute;
+        left: 10px;
+        top: 0;
+        width: 100px;
+      }
+ .full-width-divider {
+    width: 1500px; /* Lebar tetap */
+    height: 20px;  /* 1. NAIKKAN tinggi (sebelumnya 10px) */
+    margin-top: 25px;
+    margin-left: -50px;
+    background-image: 
+        radial-gradient(circle at center, orange 5px, transparent 6px), /* 2. PERBESAR radius titik (sebelumnya 2.5px & 3px) */
+        radial-gradient(circle at center, red 5px, transparent 6px),
+        radial-gradient(circle at center, blue 5px, transparent 6px),
+        radial-gradient(circle at center, purple 5px, transparent 6px);
+    
+    /* 3. SESUAIKAN background-size agar titik tidak tumpang tindih */
+    /* Karena titik membesar, kotak pembungkus polanya juga harus diperlebar */
+    background-size: 88px 20px; 
+
+    /* 4. SESUAIKAN posisi awal setiap warna agar tetap berurutan rapi */
+    background-position: 0 0, 22px 0, 44px 0, 66px 0;
+    
+    background-repeat: repeat-x;
+}
+
+      /* --- About --- */
+      .about-section {
+        padding: 20px 30px;
+        position: relative;
+      }
+      .about-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 10px;
+        margin-top: 100px;
+      }
+      .butterfly-icon {
+        width: 100px;
+        margin-right: 10px;
+      }
+      .about-text {
+        font-size: 25px;
+        color: #444;
+        line-height: 1.5;
+        text-align: justify;
+      }
+
+      /* --- Footer --- */
+      .footer-decoration {
+        width: 100%;
+        margin-top: -200px;
+        position: relative;
+        display: flex;
+        align-items: flex-end;
+      }
+      .footer-combined-img {
+        width: 100%;
+        height: auto;
+        display: block;
+        margin-bottom: -5px;
+      }
+    .deco-stars{
+        width: 200px;
+        height: 150px;
+    }
+    .deco-balloon{
+        width: 200px;
+        height: 200px;
+    }
+    .deco-lights{
+        width: 300px;
+    }
+    </style>
+  </head>
+  <body>
+    <div class="mobile-container">
+      <header class="header">
+        <div class="logo-area-custom">
+          <img
+            src="hewan/beranda/sayap kanan.png"
+            alt="Sayap"
+            class="komponen-sayap"
+          />
+          <div class="logo-kanan">
+            <img src="hewan/beranda/bulet.png" alt="Halo" class="komponen-halo" />
+            <h1 class="text-kumara">Kumara</h1>
+          </div>
+        </div>
+        <img
+          src="hewan/beranda/img-1.png"
+          alt="Decoration Lights"
+          class="deco-lights"
+        />
+      </header>
+
+      <section class="hero-section">
+        <div class="hero-card">
+          <p class="hero-desc">Platform edukasi interaktif untuk anak</p>
+
+          <h1
+            class="hero-title"
+            style="
+              color: white;
+              -webkit-text-stroke: 1px #fff;
+              text-shadow: 0 0 5px #aaa;
+            "
+          >
+            KUMARA
+          </h1>
+
+          <p class="hero-desc" style="color: #555; font-weight: 600">
+            Explore, play, and learn with fun
+          </p>
+
+          <div class="hero-buttons">
+            <a href="login.html" class="btn-start">
+              Masuk / Daftar
+              <i class="fa-solid fa-arrow-right" style="margin-left: 8px"></i>
+            </a>
+          </div>
+        </div>
+
+        <img src="hewan/beranda/img-2.png" alt="Stars" class="deco-stars" />
+        <img
+          src="hewan/beranda/img-3.png"
+          alt="Hot Air Balloon"
+          class="deco-balloon"
+        />
+      </section>
+
+      <section class="features-section">
+        <h2 class="section-title">Jelajahi Fitur Kami</h2>
+        <div class="features-content">
+          <div class="features-img-left">
+            <img src="hewan/beranda/img-4.png" alt="Kids on Books" />
+          </div>
+          <div class="features-list-card">
+            <div class="feature-item">
+              <img src="hewan/beranda/img-5.png" class="feature-icon" alt="icon" />
+              <div class="feature-text">
+                <h4>Educative</h4>
+                <p>Dapat membantu anak dalam belajar</p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <img src="hewan/beranda/img-6.png" class="feature-icon" alt="icon" />
+              <div class="feature-text">
+                <h4>Playfull</h4>
+                <p>
+                  Animasi serta cara yang seru dapat meningkatkan daya ingat
+                  anak
+                </p>
+              </div>
+            </div>
+            <div class="feature-item">
+              <img src="hewan/beranda/img-7.png" class="feature-icon" alt="icon" />
+              <div class="feature-text">
+                <h4>Safety</h4>
+                <p>
+                  Terdapat laporan perkembangan anak serta dapat diawasi
+                  langsung oleh orangtua
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="play-section">
+        <img src="hewan/beranda/img-8.png" class="megaphone-icon" alt="Megaphone" />
+        <p class="play-text">Ayo bermain dan belajar bersama</p>
+        <div class="full-width-divider"></div>
+      </section>
+
+      <section class="about-section">
+        <div class="about-header">
+          <img
+            src="hewan/beranda/img-10.png"
+            class="butterfly-icon"
+            alt="Butterfly"
+          />
+          <h2 class="section-title" style="margin-bottom: 0">Tentang Kami</h2>
+        </div>
+        <p class="about-text">
+          Kumara hadir sebagai sahabat belajar yang menyenangkan, karena kami
+          percaya bahwa proses belajar haruslah seru! Dirancang khusus untuk
+          anak usia 4-7 tahun, platform ini menggabungkan permainan interaktif
+          dengan materi edukatif untuk merangsang kreativitas dan perkembangan
+          kognitif. Melalui visual yang menarik dan tantangan yang menyenangkan,
+          kami membantu melatih logika, daya ingat, serta imajinasi anak,
+          sekaligus menyediakan lingkungan digital yang aman bagi buah hati
+          Anda.
+        </p>
+      </section>
+
+      <div class="footer-decoration">
+        <img
+          src="hewan/beranda/img-9.png"
+          alt="Footer Decoration"
+          class="footer-combined-img"
+        />
+      </div>
+    </div>
+  </body>
+</html>
+

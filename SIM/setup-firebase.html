@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Setup & Test Firebase</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .step { 
+            background: #f8f9fa; 
+            padding: 15px; 
+            margin: 10px 0; 
+            border-left: 4px solid #4a90e2;
+            border-radius: 5px;
+        }
+        .step.success { border-left-color: #28a745; }
+        .step.error { border-left-color: #dc3545; }
+        .step.warning { border-left-color: #ffc107; }
+        button { 
+            padding: 10px 15px; 
+            margin: 5px; 
+            background: #4a90e2; 
+            color: white; 
+            border: none; 
+            border-radius: 5px; 
+            cursor: pointer;
+        }
+        button:hover { background: #357abd; }
+        .result { 
+            background: white; 
+            padding: 10px; 
+            margin: 5px 0; 
+            border-radius: 3px;
+            border: 1px solid #ddd;
+            font-family: monospace;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <h1>🔧 Firebase Setup & Test</h1>
+    
+    <div class="step" id="step1">
+        <h3>1. Test Firebase Connection</h3>
+        <button onclick="testFirebaseConnection()">Test Connection</button>
+        <div id="result1" class="result">Click button to test...</div>
+    </div>
+    
+    <div class="step" id="step2">
+        <h3>2. Test Firestore Write</h3>
+        <button onclick="testFirestoreWrite()">Test Write to Firestore</button>
+        <div id="result2" class="result">Click button to test...</div>
+    </div>
+    
+    <div class="step" id="step3">
+        <h3>3. Test Game Score System</h3>
+        <button onclick="testScoreSystem('hewan', 3)">Test Score for Hewan (3 stars)</button>
+        <button onclick="testScoreSystem('warna', 2)">Test Score for Warna (2 stars)</button>
+        <div id="result3" class="result">Click button to test...</div>
+    </div>
+    
+    <div class="step" id="step4">
+        <h3>4. Check Current Data</h3>
+        <button onclick="checkLocalStorage()">Check LocalStorage</button>
+        <button onclick="checkFirebaseData()">Check Firebase Data</button>
+        <div id="result4" class="result">Click button to check...</div>
+    </div>
+    
+    <div class="step" id="step5">
+        <h3>5. Fix Common Issues</h3>
+        <button onclick="createFirestoreCollection()">Create 'users' Collection</button>
+        <button onclick="resetAllData()">Reset All Data</button>
+        <button onclick="goToDashboard()">Go to Dashboard</button>
+        <div id="result5" class="result">Click button to fix...</div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+    
+    <script>
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLKm0aIWoGzjExMfKO76FuPbud817HbL8",
+            authDomain: "kumara-53bb1.firebaseapp.com",
+            projectId: "kumara-53bb1",
+            storageBucket: "kumara-53bb1.appspot.com",
+            messagingSenderId: "888424573775",
+            appId: "1:888424573775:web:7dd032b68b5670da85733a",
+            measurementId: "G-KMB6V21ENT"
+        };
+        
+        let firebaseApp, auth, db;
+        
+        // Initialize Firebase
+        function initFirebase() {
+            try {
+                if (!firebase.apps.length) {
+                    firebaseApp = firebase.initializeApp(firebaseConfig);
+                } else {
+                    firebaseApp = firebase.app();
+                }
+                auth = firebase.auth();
+                db = firebase.firestore();
+                return true;
+            } catch (error) {
+                return false;
+            }
+        }
+        
+        // Test 1: Firebase Connection
+        async function testFirebaseConnection() {
+            const resultDiv = document.getElementById('result1');
+            resultDiv.innerHTML = "Testing...";
+            
+            try {
+                const initialized = initFirebase();
+                if (!initialized) {
+                    throw new Error("Failed to initialize Firebase");
+                }
+                
+                resultDiv.innerHTML = `
+                    ✅ <strong>Firebase Connected Successfully!</strong><br>
+                    Project: ${firebaseConfig.projectId}<br>
+                    App: ${firebaseConfig.appId}<br>
+                    API Key: ${firebaseConfig.apiKey.substring(0, 10)}...
+                `;
+                document.getElementById('step1').className = "step success";
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    ❌ <strong>Firebase Connection Failed!</strong><br>
+                    Error: ${error.message}<br><br>
+                    <strong>Possible Solutions:</strong><br>
+                    1. Check internet connection<br>
+                    2. Verify Firebase config in console<br>
+                    3. Check browser console for CORS errors
+                `;
+                document.getElementById('step1').className = "step error";
+            }
+        }
+        
+        // Test 2: Firestore Write
+        async function testFirestoreWrite() {
+            const resultDiv = document.getElementById('result2');
+            resultDiv.innerHTML = "Writing test data to Firestore...";
+            
+            try {
+                initFirebase();
+                
+                // Sign in anonymously for testing
+                await auth.signInAnonymously();
+                const user = auth.currentUser;
+                
+                // Try to write to Firestore
+                const testRef = db.collection('test_collection').doc('test_doc');
+                await testRef.set({
+                    message: "Test write from setup tool",
+                    timestamp: firebase.firestore.FieldValue.serverTimestamp(),
+                    test: true
+                });
+                
+                resultDiv.innerHTML = `
+                    ✅ <strong>Firestore Write Successful!</strong><br>
+                    Collection: test_collection<br>
+                    Document: test_doc<br>
+                    User: ${user.uid}<br><br>
+                    <strong>Firestore is working correctly!</strong>
+                `;
+                document.getElementById('step2').className = "step success";
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    ❌ <strong>Firestore Write Failed!</strong><br>
+                    Error: ${error.message}<br>
+                    Code: ${error.code}<br><br>
+                    <strong>Common Issues:</strong><br>
+                    1. Firestore rules not configured<br>
+                    2. Firestore not enabled in Firebase Console<br>
+                    3. No internet connection<br><br>
+                    <strong>Solution:</strong><br>
+                    Go to Firebase Console → Firestore Database → Rules<br>
+                    Set to: allow read, write: if true;
+                `;
+                document.getElementById('step2').className = "step error";
+            }
+        }
+        
+        // Test 3: Score System
+        async function testScoreSystem(gameType, score) {
+            const resultDiv = document.getElementById('result3');
+            resultDiv.innerHTML = `Testing score system for ${gameType}...`;
+            
+            try {
+                initFirebase();
+                
+                // Save to localStorage
+                let achievements = JSON.parse(localStorage.getItem('kumara_achievements')) || {};
+                achievements[gameType] = {
+                    score: score,
+                    last_played: new Date().toISOString()
+                };
+                localStorage.setItem('kumara_achievements', JSON.stringify(achievements));
+                
+                // Try to save to Firebase
+                let firebaseResult = "Not attempted";
+                try {
+                    const user = auth.currentUser;
+                    if (user) {
+                        const userRef = db.collection('users').doc(user.uid);
+                        await userRef.set({
+                            [`achievements.${gameType}.score`]: score,
+                            [`achievements.${gameType}.last_played`]: firebase.firestore.FieldValue.serverTimestamp(),
+                            updated_at: firebase.firestore.FieldValue.serverTimestamp()
+                        }, { merge: true });
+                        firebaseResult = "Success";
+                    } else {
+                        firebaseResult = "No user logged in";
+                    }
+                } catch (firebaseError) {
+                    firebaseResult = `Failed: ${firebaseError.message}`;
+                }
+                
+                resultDiv.innerHTML = `
+                    ✅ <strong>Score System Test Complete!</strong><br><br>
+                    Game: ${gameType}<br>
+                    Score: ${score} stars<br>
+                    LocalStorage: ✅ Saved<br>
+                    Firebase: ${firebaseResult}<br><br>
+                    <strong>Test successful!</strong> Check dashboard to verify.
+                `;
+                document.getElementById('step3').className = "step success";
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    ❌ <strong>Score System Test Failed!</strong><br>
+                    Error: ${error.message}
+                `;
+                document.getElementById('step3').className = "step error";
+            }
+        }
+        
+        // Test 4: Check Data
+        function checkLocalStorage() {
+            const resultDiv = document.getElementById('result4');
+            const achievements = JSON.parse(localStorage.getItem('kumara_achievements')) || {};
+            
+            if (Object.keys(achievements).length === 0) {
+                resultDiv.innerHTML = "📭 LocalStorage is empty";
+            } else {
+                resultDiv.innerHTML = `
+                    📦 <strong>LocalStorage Data:</strong><br>
+                    <pre>${JSON.stringify(achievements, null, 2)}</pre>
+                `;
+            }
+        }
+        
+        async function checkFirebaseData() {
+            const resultDiv = document.getElementById('result4');
+            resultDiv.innerHTML = "Checking Firebase data...";
+            
+            try {
+                initFirebase();
+                const user = auth.currentUser;
+                
+                if (!user) {
+                    resultDiv.innerHTML = "👤 No user logged in to Firebase";
+                    return;
+                }
+                
+                const userRef = db.collection('users').doc(user.uid);
+                const doc = await userRef.get();
+                
+                if (doc.exists) {
+                    resultDiv.innerHTML = `
+                        🔥 <strong>Firebase Data Found:</strong><br>
+                        User: ${user.uid}<br>
+                        <pre>${JSON.stringify(doc.data(), null, 2)}</pre>
+                    `;
+                } else {
+                    resultDiv.innerHTML = `
+                        📝 <strong>No user document in Firebase</strong><br>
+                        Document will be created when first score is saved.
+                    `;
+                }
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    ❌ <strong>Error checking Firebase:</strong><br>
+                    ${error.message}
+                `;
+            }
+        }
+        
+        // Test 5: Fix Issues
+        async function createFirestoreCollection() {
+            const resultDiv = document.getElementById('result5');
+            resultDiv.innerHTML = "Creating 'users' collection...";
+            
+            try {
+                initFirebase();
+                
+                // Create a test user document
+                const testUserId = "test_user_" + Date.now();
+                const userRef = db.collection('users').doc(testUserId);
+                
+                await userRef.set({
+                    email: "test@example.com",
+                    created_at: firebase.firestore.FieldValue.serverTimestamp(),
+                    achievements: {
+                        angka: { score: 0, last_played: null },
+                        warna: { score: 0, last_played: null },
+                        hewan: { score: 0, last_played: null }
+                    }
+                });
+                
+                resultDiv.innerHTML = `
+                    ✅ <strong>'users' Collection Created!</strong><br>
+                    Test document ID: ${testUserId}<br><br>
+                    Collection is ready to use.
+                `;
+                
+            } catch (error) {
+                resultDiv.innerHTML = `
+                    ❌ <strong>Failed to create collection:</strong><br>
+                    ${error.message}<br><br>
+                    Check Firestore rules in Firebase Console.
+                `;
+            }
+        }
+        
+        function resetAllData() {
+            if (confirm("Are you sure you want to reset ALL data? This will clear localStorage.")) {
+                localStorage.removeItem('kumara_achievements');
+                document.getElementById('result5').innerHTML = "✅ All data reset!";
+            }
+        }
+        
+        function goToDashboard() {
+            window.location.href = "dashboard.html";
+        }
+        
+        // Auto-run first test
+        document.addEventListener('DOMContentLoaded', function() {
+            testFirebaseConnection();
+        });
+    </script>
+</body>
+</html>

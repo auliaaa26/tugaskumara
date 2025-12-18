@@ -1,0 +1,10 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Terms of Service - Tiny Thinker</title>
+</head>
+<body>
+    <h1>Terms of Service</h1>
+    <p>Dengan menggunakan Tiny Thinker, Anda menyetujui syarat dan ketentuan kami.</p>
+</body>
+</html>

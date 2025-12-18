@@ -1,0 +1,161 @@
+/* Reset Dasar */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body, html {
+    width: 100%;
+    height: 100%;
+    font-family: 'Arial Rounded MT Bold', sans-serif;
+    overflow: hidden; 
+}
+
+.main-container {
+    width: 100vw;
+    height: 100vh;
+    background: url('beranda/bg\ utama.png') no-repeat center center;
+    background-size: cover; /* Diubah ke cover agar lebih pas di layar */
+    display: flex;
+    flex-direction: column;
+    /* UBAH DISINI: Agar posisi turun ke bawah, gunakan flex-end dan padding */
+    justify-content: flex-end; 
+    align-items: center;
+    position: relative;
+    padding-bottom: 80px; /* Memberi jarak dari dasar layar */
+}
+
+.page-title {
+    color: white;
+    font-size: 2.5rem;
+    text-shadow: 3px 3px 0px #4d4b49;
+    margin-bottom: auto; /* Mendorong judul ke atas */
+    padding-top: 50px;
+}
+
+/* Container Slider */
+.slider-container {
+    width: 100%;
+    max-width: 1100px;
+    display: flex;
+    gap: 100px; 
+    overflow-x: auto; 
+    overflow-y: hidden; 
+    padding: 20px 50px 80px 50px; /* Padding bawah ditambah untuk ruang teks .nama */
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+}
+
+.slider-container::-webkit-scrollbar {
+    display: none;
+}
+
+/* Gaya Kartu (Sekarang berupa tag <a>) */
+.card {
+    width: 280px; 
+    height: 280px; 
+    border-radius: 30px;
+    box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+    position: relative;
+    scroll-snap-align: center;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    text-decoration: none; /* Menghilangkan garis bawah link */
+    cursor: pointer;
+}
+
+/* Warna untuk Kartu Biru (Numbers) */
+.card-blue { 
+    border: 15px solid #4d79ff; 
+    background-color: #e6ecff; /* Warna biru muda di dalam kotak */
+}
+
+/* Warna untuk Kartu Hijau (Animals) */
+.card-green { 
+    border: 15px solid #5cc45c; 
+    background-color: #ebfaeb; /* Warna hijau muda di dalam kotak */
+}
+
+/* Warna untuk Kartu Ungu (Colors) */
+.card-purple { 
+    border: 15px solid #b366ff; 
+    background-color: #f5f0ff; /* Warna ungu muda di dalam kotak */
+}
+/* Ukuran gambar khusus untuk kartu Colors (Ungu) */
+.card-purple .card-content img {
+    width: 270px;  /* Ubah angka ini untuk mengatur lebar */
+    height: auto;  /* Biarkan tinggi menyesuaikan agar tidak gepeng */
+    margin-bottom: -20px; /* Sesuaikan jarak bawah jika diperlukan */
+}
+/* Efek Hover: Kartu sedikit membesar saat disentuh */
+.card:hover {
+    transform: scale(1.05);
+    box-shadow: 0 15px 30px rgba(0,0,0,0.3);
+}
+
+.card-blue { border: 15px solid #4d79ff; }
+.card-green { border: 15px solid #5cc45c; }
+.card-purple { border: 15px solid #b366ff; }
+
+.card-content {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.card-content img {
+    width: 200x; /* Ukuran gambar diperbesar karena tombol sudah hilang */
+    height: 200px;
+    object-fit: contain;
+}
+
+/* Nama Mode */
+.nama {
+    background: #f7f7f7;
+    border: 3px solid #4d4b49;
+    padding: 8px 20px;
+    border-radius: 15px;
+    font-weight: bold;
+    font-size: 1.4rem;
+    color: #4d4b49;
+    position: absolute;
+    bottom: -30px; 
+    left: 50%;
+    transform: translateX(-50%);
+    width: 85%;
+    text-align: center;
+    white-space: nowrap;
+}
+
+/* Container untuk link foto */
+.top-right-profile {
+    position: absolute; /* Gunakan 'fixed' jika ingin foto tetap ada meski di-scroll */
+    top: 20px;          /* Jarak dari atas */
+    right: 20px;        /* Jarak dari kanan */
+    z-index: 1000;      /* Pastikan di atas elemen lain */
+    text-decoration: none;
+}
+
+/* Styling Fotonya */
+.profile-img {
+    width: 80px;        /* Ukuran lebar foto */
+    height: 80px;       /* Ukuran tinggi foto */
+    border-radius: 50%; /* Membuat foto jadi bulat, hapus jika ingin kotak */
+    border: 4px solid white;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    object-fit: cover;  /* Agar foto tidak penyet saat ukurannya tidak persegi */
+    cursor: pointer;
+}
+
+/* Efek saat kursor menempel (Hover) */
+.profile-img:hover {
+    transform: scale(1.1) rotate(5deg); /* Membesar sedikit dan miring */
+    box-shadow: 0 6px 15px rgba(0,0,0,0.3);
+    border-color: #ffdb4d; /* Berubah warna border saat hover */
+}

@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Game Edukasi Hewan</title>
+    <link rel="stylesheet" href="gamehewan1.css">
+    <style>
+      .disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        filter: grayscale(100%);
+      }
+      .score-display {
+        background: #fff;
+        padding: 10px 20px;
+        border-radius: 10px;
+        margin: 10px auto;
+        width: fit-content;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        font-weight: bold;
+        color: #4a90e2;
+      }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <a href="gamestart.html" class="nav-btn btn-back">
+            <img src="game/panah kiri.png" alt="Kembali">
+        </a>
+        
+        <a href="#" class="nav-btn btn-next disabled" id="nextBtn">
+            <img src="game/panah kanan.png" alt="Lanjut">
+        </a>
+
+        <div class="animal-slot" id="target-tiger">
+            <img src="assets/placeholder.png" class="placeholder-img">
+            <span>Harimau</span>
+        </div>
+        
+        <div class="animal-slot" id="target-dolphin">
+            <img src="assets/placeholder.png" class="placeholder-img">
+            <span>Lumba-Lumba</span>
+        </div>
+
+        <div class="animal-slot" id="target-fish">
+            <img src="assets/placeholder.png" class="placeholder-img">
+            <span>Ikan</span>
+        </div>
+
+        <div class="animal-slot" id="target-flamingo">
+            <img src="assets/placeholder.png" class="placeholder-img">
+            <span>Flaminggo</span>
+        </div>
+
+        <div class="instruction-box">
+            Tempatkan Hewan Hewan Ini Sesuai Tempat Hidup Mereka
+        </div>
+
+        <div class="score-display" id="animalScoreDisplay">
+            Hewan yang benar: 0/4
+        </div>
+
+        <div class="animal-source-area">
+            <div class="draggable-animal draggable-tiger" draggable="true">
+                <img src="game/harimau.png" alt="Harimau">
+            </div>
+            <div class="draggable-animal draggable-dolphin" draggable="true">
+                <img src="game/lumbalumba.png" alt="Lumba-Lumba">
+            </div>
+            <div class="draggable-animal draggable-flamingo" draggable="true">
+                <img src="game/flaminggo.png" alt="Flaminggo">
+            </div>
+            <div class="draggable-animal draggable-fish" draggable="true">
+                <img src="game/fish.png" alt="Ikan">
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+    
+    <script>
+      // Script untuk update tampilan skor
+      document.addEventListener('DOMContentLoaded', function() {
+        // Update skor setiap 1 detik
+        setInterval(() => {
+          const scoreDisplay = document.getElementById('animalScoreDisplay');
+          if (scoreDisplay && typeof calculateAnimalScore === 'function') {
+            // Hitung jumlah hewan yang sudah benar
+            let animalsCorrect = 0;
+            const filledSlots = document.querySelectorAll('.animal-slot.filled');
+            animalsCorrect = filledSlots.length;
+            
+            scoreDisplay.textContent = `Hewan yang benar: ${animalsCorrect}/4`;
+            
+            // Update warna berdasarkan progress
+            if (animalsCorrect === 4) {
+              scoreDisplay.style.color = '#FFD700'; // Emas
+            } else if (animalsCorrect >= 2) {
+              scoreDisplay.style.color = '#C0C0C0'; // Perak
+            } else {
+              scoreDisplay.style.color = '#4a90e2'; // Biru
+            }
+          }
+        }, 1000);
+      });
+    </script>
+</body>
+</html>

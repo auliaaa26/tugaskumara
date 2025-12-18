@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tampilan Skor Hewan</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .debug-info {
+            background: #f8f9fa;
+            padding: 10px;
+            margin: 10px;
+            border-radius: 5px;
+            border-left: 4px solid #4a90e2;
+            font-family: monospace;
+            font-size: 12px;
+            display: none;
+        }
+        .show-debug {
+            display: block !important;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="background-forest">
+        <div class="score-container">
+            <div class="star-row" id="starsContainer">
+                <!-- Bintang akan dimuat via JavaScript -->
+            </div>
+            <div class="action-row">
+                <div class="action-item">
+                    <a href="index.html">
+                        <img src="game/retry.png" alt="Retry" class="icon">
+                        <p>Retry</p>
+                    </a>
+                </div>
+                <div class="action-item">
+                    <a href="halaman awal.html">
+                        <img src="game/home 1.png" alt="Next" class="icon">
+                        <p>Home</p>
+                    </a>
+                </div>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLKm0aIWoGzjExMfKO76FuPbud817HbL8",
+            authDomain: "kumara-53bb1.firebaseapp.com",
+            projectId: "kumara-53bb1",
+            storageBucket: "kumara-53bb1.appspot.com",
+            messagingSenderId: "888424573775",
+            appId: "1:888424573775:web:7dd032b68b5670da85733a",
+            measurementId: "G-KMB6V21ENT"
+        };
+
+        // Initialize Firebase
+        let firebaseInitialized = false;
+        let auth = null;
+        let db = null;
+        
+        try {
+            if (!firebase.apps.length) {
+                firebase.initializeApp(firebaseConfig);
+            }
+            auth = firebase.auth();
+            db = firebase.firestore();
+            firebaseInitialized = true;
+            debugLog("✅ Firebase initialized successfully");
+        } catch (error) {
+            debugLog("❌ Firebase initialization failed: " + error.message);
+        }
+
+        // Fungsi untuk debug logging
+        function debugLog(message) {
+            console.log(message);
+            const debugContent = document.getElementById('debugContent');
+            if (debugContent) {
+                debugContent.innerHTML += message + "<br>";
+            }
+        }
+        
+        function toggleDebug() {
+            document.getElementById('debugPanel').classList.toggle('show-debug');
+        }
+
+        // FUNGSI UTAMA untuk menyimpan skor
+        async function saveGameScore(gameType, stars) {
+            debugLog(`💾 Saving ${stars} stars for ${gameType}...`);
+            
+            // 1. Simpan ke localStorage (selalu berhasil)
+            const localStorageSuccess = saveToLocalStorage(gameType, stars);
+            
+            // 2. Coba simpan ke Firebase jika tersedia
+            let firebaseSuccess = false;
+            if (firebaseInitialized) {
+                firebaseSuccess = await saveToFirebase(gameType, stars);
+            } else {
+                debugLog("⚠️ Firebase not available, using localStorage only");
+            }
+            
+            return { localStorageSuccess, firebaseSuccess };
+        }
+
+        // Simpan ke Firebase
+        async function saveToFirebase(gameType, stars) {
+            try {
+                const user = auth.currentUser;
+                if (!user) {
+                    debugLog("⚠️ No user logged in for Firebase");
+                    return false;
+                }
+                
+                debugLog(`👤 User: ${user.email} (${user.uid})`);
+                
+                const userRef = db.collection('users').doc(user.uid);
+                
+                // Buat data untuk disimpan
+                const updateData = {
+                    [`achievements.${gameType}.score`]: stars,
+                    [`achievements.${gameType}.last_played`]: firebase.firestore.FieldValue.serverTimestamp(),
+                    updated_at: firebase.firestore.FieldValue.serverTimestamp()
+                };
+                
+                debugLog(`📤 Firebase data: ${JSON.stringify(updateData)}`);
+                
+                // Coba simpan
+                await userRef.set(updateData, { merge: true });
+                
+                debugLog("✅ Successfully saved to Firebase!");
+                return true;
+                
+            } catch (error) {
+                debugLog(`❌ Firebase error: ${error.message}`);
+                debugLog(`Error code: ${error.code}`);
+                return false;
+            }
+        }
+
+        // Simpan ke localStorage (fallback)
+        function saveToLocalStorage(gameType, stars) {
+            try {
+                let achievements = JSON.parse(localStorage.getItem('kumara_achievements')) || {};
+                achievements[gameType] = { 
+                    score: stars, 
+                    last_played: new Date().toISOString() 
+                };
+                localStorage.setItem('kumara_achievements', JSON.stringify(achievements));
+                debugLog(`✅ Saved to localStorage: ${stars} stars for ${gameType}`);
+                return true;
+            } catch (error) {
+                debugLog(`❌ LocalStorage error: ${error}`);
+                return false;
+            }
+        }
+
+        // Saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ambil skor dari URL
+            const urlParams = new URLSearchParams(window.location.search);
+            let scoreFromGame = parseInt(urlParams.get('score')) || 0;
+            
+            // Pastikan skor antara 0-3
+            scoreFromGame = Math.max(0, Math.min(3, scoreFromGame));
+            
+            debugLog(`🎮 Game score received: ${scoreFromGame} stars`);
+            
+            // Tampilkan bintang
+            displayStars(scoreFromGame);
+            
+            // Simpan skor
+            saveGameScore('hewan', scoreFromGame);
+        });
+
+        // Fungsi untuk menampilkan bintang
+        function displayStars(score) {
+            const starsContainer = document.getElementById('starsContainer');
+            starsContainer.innerHTML = '';
+            
+            for (let i = 0; i < 3; i++) {
+                const star = document.createElement('div');
+                star.style.fontSize = '50px';
+                star.style.display = 'inline-block';
+                star.style.margin = '0 10px';
+                star.style.transition = 'all 0.5s';
+                
+                if (i < score) {
+                    star.textContent = '⭐';
+                    star.style.transform = `scale(${1.2 + i * 0.1})`;
+                    star.style.filter = 'drop-shadow(0 0 5px gold)';
+                } else {
+                    star.textContent = '☆';
+                    star.style.opacity = '0.5';
+                }
+                
+                starsContainer.appendChild(star);
+            }
+            
+            // Tambahkan teks skor
+            const scoreText = document.createElement('div');
+            scoreText.textContent = `Skor: ${score}/3 bintang`;
+            scoreText.style.marginTop = '20px';
+            scoreText.style.fontSize = '20px';
+            scoreText.style.fontWeight = 'bold';
+            scoreText.style.color = score === 3 ? '#28a745' : 
+                                   score === 2 ? '#17a2b8' : 
+                                   score === 1 ? '#ffc107' : '#6c757d';
+            starsContainer.appendChild(scoreText);
+        }
+    </script>
+</body>
+</html>

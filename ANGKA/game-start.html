@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Start Screen</title>
+
+  <style>
+    /* RESET */
+    @import url("https://cdnjs.cloudflare.com/ajax/libs/meyer-reset/2.0/reset.min.css");
+
+    * {
+      -webkit-font-smoothing: antialiased;
+      box-sizing: border-box;
+    }
+
+    /* KUNCI UTAMA: Hilangkan scroll */
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden; /* Mencegah scroll ke samping dan bawah */
+      font-family: "Kode Mono-Regular", Helvetica, sans-serif;
+    }
+
+    .desktop {
+      width: 100vw;
+      height: 100vh;
+      position: relative;
+      background: linear-gradient(
+        180deg,
+        rgba(164, 192, 248, 1) 0%,
+        rgba(255, 255, 255, 1) 62%,
+        rgba(201, 255, 199, 1) 100%
+      );
+    }
+
+    /* Responsif Awan */
+    .group {
+      position: absolute;
+      top: 5vh;
+      width: 100%;
+      display: flex;
+      justify-content: space-around;
+      pointer-events: none;
+    }
+
+    .white-cartoon-cloud, .img {
+      width: 25vw;
+      height: auto;
+      opacity: 0.8;
+    }
+
+    /* Burung */
+    .element-bird-flying {
+      position: absolute;
+      top: 2vh;
+      left: 5vw;
+      width: 25vw;
+      max-width: 300px;
+      height: auto;
+    }
+
+    /* Latar Bawah (Rumput & Rantai) */
+    .PNG-PNG, .PNG-PNG-2, .bunga {
+      position: absolute;
+      bottom: 0;
+      height: 40vh; 
+      width: 100vh;
+    }
+
+    .PNG-PNG { left: 0; width: 60vw; height: 60vh; }
+    .bunga { left: 25vw; width: 30vw; z-index: 2; }
+    .PNG-PNG-2 {  left:700px; width: 60vw; height: 60vh; }
+
+    /* Simbol Matematika (Menggunakan % agar tetap di posisi yang sama) */
+    .math-sym { position: absolute; height: auto; width: 8vw; max-width: 120px; z-index: 1; }
+    .handgezeichnete   { top: 40%; left: 10%; width: 6vw; }
+    .handgezeichnete-2 { top: 60%; left: 15%; width: 5vw; }
+    .handgezeichnete-3 { top: 5%;  left: 80%; width: 7vw; }
+    .handgezeichnete-4 { top: 25%; left: 75%; width: 9vw; }
+    .handgezeichnete-5 { top: 45%; left: 65%; width: 8vw; }
+    .handgezeichnete-6 { top: 45%; left: 35%; width: 8vw; }
+    .handgezeichnete-7 { top: 10%; left: 45%; width: 10vw; }
+    .handgezeichnete-8 { top: 25%; left: 25%; width: 7vw; }
+
+    /* ===== TOMBOL START (TENGAH) ===== */
+    .div {
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%); /* Benar-benar di tengah layar */
+      width: 35vw;
+      max-width: 450px;
+      aspect-ratio: 2 / 1;
+      cursor: pointer;
+      transition: transform 0.2s ease;
+      z-index: 10;
+    }
+
+    .div:hover { transform: translate(-50%, -50%) scale(1.05); }
+    .div:active { transform: translate(-50%, -50%) scale(0.95); }
+
+    .rectangle {
+      width: 100%;
+      height: 100%;
+      background-color: rgba(217, 217, 217, 0.8);
+      border-radius: 50px;
+      border: 5px solid white;
+    }
+
+    .rectangle-2 {
+      position: absolute;
+      top: 30%;
+      left: 20%;
+      width: 60%;
+      height: 40%;
+      background-color: #ffe100;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 0 #b8a200;
+    }
+
+    .text-wrapper {
+      font-size: 4vw; /* Ukuran teks mengikuti lebar layar */
+      font-weight: bold;
+      color: #000;
+      pointer-events: none;
+    }
+
+    /* Penyesuaian untuk HP */
+    @media (max-width: 768px) {
+      .text-wrapper { font-size: 8vw; }
+      .div { width: 60vw; }
+      .rectangle { border-radius: 30px; }
+    }
+    /* ===== TOMBOL BACK ===== */
+.back-btn {
+  position: absolute;
+  top: 20px;
+  left: 20px;
+  width: 6vw;      /* Ukuran fleksibel mengikuti lebar layar */
+  max-width: 80px;  /* Batas ukuran maksimal agar tidak terlalu besar di desktop */
+  min-width: 40px;  /* Batas ukuran minimal agar tetap mudah diklik di HP */
+  z-index: 100;     /* Pastikan berada paling depan */
+  transition: transform 0.2s ease;
+}
+
+.back-btn img {
+  width: 100%;
+  height: auto;
+  /* Filter jika ingin mengubah warna panah jadi hitam/putih via CSS (opsional) */
+  /* filter: drop-shadow(0px 4px 4px rgba(0,0,0,0.2)); */
+}
+
+/* Efek saat disentuh/hover */
+.back-btn:hover {
+  transform: scale(1.1);
+}
+
+.back-btn:active {
+  transform: scale(0.9);
+}
+
+/* Penyesuaian untuk HP */
+@media (max-width: 768px) {
+  .back-btn {
+    top: 15px;
+    left: 15px;
+    width: 12vw;
+  }
+}
+  </style>
+</head>
+
+<body>
+  <a href="angka-materi.html" class="back-btn">
+  <img src="img/panah kiri.png" alt="Back">
+</a>
+  <div class="desktop">
+
+    <div class="group">
+      <img class="white-cartoon-cloud" src="img/White_Cartoon_Cloud_In_Blue_Sky__Cloud__Art__Design_PNG_and_Vector_with_Transparent_Background_for_Free_Download-removebg-preview 8.png" />
+      <img class="img" src="img/White_Cartoon_Cloud_In_Blue_Sky__Cloud__Art__Design_PNG_and_Vector_with_Transparent_Background_for_Free_Download-removebg-preview 9.png" />
+    </div>
+
+    <img class="element-bird-flying" src="img/27_700+_Bird_Flying_Away_Stock_Photos__Pictures___Royalty-Free_Images_-_iStock-removebg-preview 2.png" />
+
+    <img class="PNG-PNG" src="img/pagar.png" />
+    <img class="bunga" src="img/bunga 1.png" />
+    <img class="PNG-PNG-2" src="img/pagar2.png" />
+
+    <img class="math-sym handgezeichnete" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 4.png" />
+    <img class="math-sym handgezeichnete-2" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 5.png" />
+    <img class="math-sym handgezeichnete-3" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 1.png" />
+    <img class="math-sym handgezeichnete-4" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 6.png" />
+    <img class="math-sym handgezeichnete-5" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 9.png" />
+    <img class="math-sym handgezeichnete-6" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 10.png" />
+    <img class="math-sym handgezeichnete-7" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 7.png" />
+    <img class="math-sym handgezeichnete-8" src="img/Handgezeichnete_mathematische_Symbole___Kostenlose_Vektor-removebg-preview 8.png" />
+
+    <div class="div" onclick="goToNextPage()">
+      <div class="rectangle"></div>
+      <div class="rectangle-2">
+        <div class="text-wrapper">Start</div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    function goToNextPage() {
+      window.location.href = "index.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,168 @@
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+
+  /* BACKGROUND FOTO SAJA */
+  background-image: url('bg\ warna.png');
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-attachment: fixed;
+
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+/* Style untuk semua gambar panah navigasi */
+.panah-nav {
+    position: fixed;
+    top: 20px;            /* Jarak dari atas layar */
+    width: 60px;          /* Ukuran lebar panah */
+    height: auto;
+    cursor: pointer;
+    z-index: 100;         /* Tetap di lapisan paling atas */
+    transition: transform 0.2s ease, opacity 0.2s;
+    opacity: 0.8;         /* Sedikit transparan agar tidak terlalu mencolok */
+}
+
+/* Efek saat kursor diarahkan ke panah */
+.panah-nav:hover {
+    transform: scale(1.1); /* Membesar sedikit */
+    opacity: 1;            /* Menjadi terang saat didekati */
+}
+
+/* Posisi spesifik di pojok kiri atas */
+.kiri {
+    left: 20px;           /* Jarak dari kiri layar */
+}
+
+/* Posisi spesifik di pojok kanan atas */
+.kanan {
+    right: 20px;          /* Jarak dari kanan layar */
+}
+
+/* Penyesuaian khusus untuk layar HP */
+@media (max-width: 768px) {
+    .panah-nav {
+        width: 45px;      /* Ukuran lebih kecil di HP */
+        top: 15px;        /* Jarak atas lebih rapat di HP */
+    }
+    .kiri { left: 15px; }
+    .kanan { right: 15px; }
+}
+
+h1 {
+  margin: 10px 0 30px;
+  z-index: 1;
+  text-shadow: 0 4px 10px rgba(0,0,0,0.5);
+}
+
+canvas#stars {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+}
+
+/* Container utama game */
+.game {
+  display: flex;
+  justify-content: center;
+  gap: 20px;
+  z-index: 1;
+  flex-wrap: wrap;
+  max-width: 800px;
+}
+
+/* Pembungkus Card + Botol */
+.bottle-wrapper {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 15px;
+}
+
+/* Card Label Warna di Atas */
+.color-card {
+  background: white;
+  width: 65px;
+  padding: 8px 0;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 900;
+  text-align: center;
+  box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+  position: relative;
+  transition: all 0.3s;
+}
+
+/* Segitiga kecil di bawah card */
+.color-card::after {
+  content: "";
+  position: absolute;
+  bottom: -6px;
+  left: 50%;
+  transform: translateX(-50%);
+  border-left: 6px solid transparent;
+  border-right: 6px solid transparent;
+  border-top: 6px solid white;
+}
+
+/* Style Botol */
+.bottle {
+  width: 60px;
+  height: 170px;
+  border: 3px solid #fff;
+  border-radius: 8px 8px 18px 18px;
+  display: flex;
+  flex-direction: column-reverse;
+  overflow: hidden;
+  cursor: pointer;
+  background: rgba(255, 255, 255, 0.1);
+  position: relative;
+  transition: transform 0.2s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+/* Efek saat botol diklik (naik sedikit) */
+.bottle.selected {
+  transform: translateY(-10px);
+  border-color: yellow;
+  box-shadow: 0 0 20px rgba(255, 255, 0, 0.5);
+}
+
+/* Lapisan Warna */
+.layer {
+  height: 25%;
+  width: 100%;
+  box-shadow: inset 0 0 12px rgba(255, 255, 255, 0.3);
+  border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+/* Tombol Reset */
+button#reset {
+  margin-top: 40px;
+  padding: 12px 28px;
+  font-size: 16px;
+  font-weight: bold;
+  border: none;
+  border-radius: 30px;
+  cursor: pointer;
+  background: #1e90ff;
+  color: white;
+  z-index: 1;
+  transition: 0.3s;
+  box-shadow: 0 4px 15px rgba(30, 144, 255, 0.4);
+}
+
+button#reset:hover {
+  background: #0077e6;
+  transform: scale(1.05);
+}

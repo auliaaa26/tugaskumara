@@ -1,0 +1,416 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Angka-Angka</title>
+
+    <!-- Font -->
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka+One&display=swap" rel="stylesheet">
+
+    <style>
+        /* RESET */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Fredoka One", sans-serif;
+            color: #1c1d7c;
+        }
+
+        body {
+            width: 100%;
+            min-height: 100vh;
+            overflow-x: hidden;
+            position: relative;
+            background: linear-gradient(#b9d8ff, #e8f2ff);
+        }
+
+        /* ----------------------------------- */
+        /* LAYER 1 : BACKGROUND */
+        /* ----------------------------------- */
+        .layer-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            min-height: 100%;
+            z-index: -10;
+        }
+
+        .dekor {
+            position: absolute;
+            width: 140px;
+            opacity: 0.95;
+            z-index: -9;
+        }
+
+        .crayon { top: 120px; right: 1%; }
+        .book { top: 120px; right: 1%; }
+        .pencil { top: 1400px; left: 1%; }
+        .bag { top: 450px; left: 1%; width: 170px; }
+        .sharpener { top: 900px; right: 1%; width: 150px; }
+
+        .city-img, .school-img, .bus-img {
+            position: absolute;
+            bottom: 0;
+            z-index: -8;
+        }
+
+        .city-img { right: 0; width: 95%; }
+        .school-img { left: 0; width: 65%; }
+        .bus-img { right: 12%; width: 200px; }
+
+
+/* POSISI TENGAH BAWAH */
+
+@keyframes bounce {
+    0%, 100% {
+        transform: translateX(-50%) translateY(0);
+    }
+    50% {
+        transform: translateX(-50%) translateY(-12px);
+    }
+}
+
+
+.game-link {
+    position: absolute;
+    bottom: 30px;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 100;
+
+    animation: bounce 2s infinite ease-in-out;
+}
+
+
+.game-sign {
+    width: 250%;
+    max-width: 450px;
+    min-width: 200px;
+    cursor: pointer;
+    transition: transform 0.15s ease;
+}
+
+.game-sign:hover {
+    transform: scale(1.08);
+}
+
+.game-sign:active {
+    transform: scale(0.9);
+}
+
+
+
+
+
+        /* ----------------------------------- */
+        /* HEADER */
+        /* ----------------------------------- */
+        .header {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            padding: 15px;
+            gap: 8px;
+        }
+
+        .title-container {
+        background: #FFBBCF;  /* yellow background */
+        border: 3px solid #FC63A7;  /* orange border */
+        border-radius: 30px;  /* oval shape */
+        padding: 5px 20px;
+        display: inline-block;
+        font-weight: bold;
+        font-size: 24px;
+        font-family: 'Kode Mono', Times, serif;
+        }
+
+        .back-btn {
+    width: 150px;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+/* saat disentuh */
+.back-btn:hover {
+    transform: scale(1.15);
+}
+
+/* saat diklik */
+.back-btn:active {
+    transform: scale(0.95);
+}
+
+
+        .judul {
+            text-align: center;
+            font-size: 1.8em;
+            margin: 20px auto 30px auto;
+            letter-spacing: 2px;
+        }
+
+        /* ----------------------------------- */
+        /* GRID ANGKA */
+        /* ----------------------------------- */
+        .angka-container {
+            width: 90%;
+            max-width: 500px;
+            margin: 0 auto;
+            padding-bottom: 300px;
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 25px 15px;
+
+            position: relative;
+        }
+
+        /* KOTAK PEMBUNGKUS ANGKA 1–10 */
+.angka-bg-box {
+    position: absolute;
+    top: -20px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 120%;
+    max-width: 1000px;
+    height: 87%;
+    background: rgba(255, 255, 255, 0.5);
+    border-radius: 30px;
+    box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+    z-index: 0;
+}
+
+
+
+
+
+
+        .angka-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            cursor: pointer;
+            padding: 5px;
+            transition: transform 0.1s ease-out;
+
+            position: relative;
+            z-index: 2;
+        }
+
+        .angka-card:active {
+            transform: scale(1.20);
+            z-index: 20;
+        }
+
+        .angka-box {
+            width: 100%;
+            max-width: 180px;
+            aspect-ratio: 1 / 1.15;
+            background: white;
+            border: 35px solid #1c1d7c;
+            border-radius: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .angka-box span {
+            font-size: 5em;
+            font-weight: 900;
+            color: #000;
+            font-family: 'Lateef', Times, serif;
+        }
+
+        .angka-label {
+    background: white;
+    border: 3px solid #1c1d7c;
+
+    /* bikin lebar */
+    width: 80%;
+    max-width: 160px;
+
+    /* tengah */
+    text-align: center;
+
+    padding: 10px 0;
+    margin-top: -60px;
+
+    font-size: 1.3em;
+    border-radius: 14px;
+
+    box-shadow: 0 3px 6px rgba(0, 0, 0, 0);
+    z-index: 10;
+
+    border-radius: 18px;
+    font-size: 1.4em;
+    font-family: "Kiwi Maru", sans-serif;
+}
+
+
+        /* ----------------------------------- */
+        /* DESKTOP */
+        /* ----------------------------------- */
+        @media (min-width: 768px) {
+            .judul { font-size: 2.5em; margin: 40px auto; }
+
+            .angka-container {
+                max-width: 600px;
+                gap: 40px;
+                padding-bottom: 350px;
+            }
+
+            .angka-box {
+                max-width: 250px;
+                border-width: 45px;
+            }
+
+            .angka-box span { font-size: 6em; }
+
+            .angka-label { margin-top: -60px; }
+
+            .bus-img { width: 280px; }
+
+            .game-sign {
+                width: 100%;
+                bottom: 80px;
+                right: 2%;
+            }
+
+            .crayon { right: 0; width: 50%; }
+            .book { right: 0; width: 20%; }
+            .pencil { left: 0; width: 25%; top: 1200px; }
+            .bag { left: 0; width: 25%; }
+            .sharpener { right: 0; width: 15%; }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- BACKGROUND -->
+<!-- BACKGROUND -->
+<div class="layer-bg">
+    <img src="" class="dekor crayon">
+    <img src="images/buku-bg.png" class="dekor book">
+    <img src="images/pencil-bg.png" class="dekor pencil">
+    <img src="images/tas-bg.png" class="dekor bag">
+    <img src="images/bg.png" class="dekor sharpener">
+    <img src="images/gedung-bg.png" class="city-img">
+    <img src="images/sekolah-ng.png" class="school-img">
+    <img src="images/car-bg.png" class="bus-img">
+</div>
+
+<!-- GAME SIGN (DI LUAR BACKGROUND) -->
+<a href="game-start.html" class="game-link">
+    <img src="images/Screenshot_2025-12-13_122011-removebg-preview.png" class="game-sign">
+</a>
+
+    <!-- HEADER -->
+    <header class="header">
+        <a href="../hewan/halaman awal.html">
+            <img src="images/download__86_-removebg-preview 1.png" class="back-btn">
+        </a>
+        <div class="title-container">Number</div>
+    </header>
+
+
+    <h1 class="judul">ANGKA - ANGKA</h1>
+
+    <!-- ANGKA -->
+    <div class="angka-container">
+
+    <div class="angka-bg-box"></div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>1</span></div>
+        <p class="angka-label">Satu</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=satu"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>2</span></div>
+        <p class="angka-label">Dua</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=dua"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>3</span></div>
+        <p class="angka-label">Tiga</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=tiga"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>4</span></div>
+        <p class="angka-label">Empat</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=empat"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>5</span></div>
+        <p class="angka-label">Lima</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=lima"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>6</span></div>
+        <p class="angka-label">Enam</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=enam"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>7</span></div>
+        <p class="angka-label">Tujuh</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=tujuh"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>8</span></div>
+        <p class="angka-label">Delapan</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=delapan"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>9</span></div>
+        <p class="angka-label">Sembilan</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=sembilan"></audio>
+    </div>
+
+    <div class="angka-card">
+        <div class="angka-box"><span>10</span></div>
+        <p class="angka-label">Sepuluh</p>
+        <audio class="card-sound" src="https://translate.google.com/translate_tts?ie=UTF-8&tl=id&client=tw-ob&q=sepuluh"></audio>
+    </div>
+
+</div>
+
+
+    <!-- SCRIPT -->
+    <script>
+      const cards = document.querySelectorAll('.angka-card');
+
+cards.forEach(card => {
+    card.addEventListener('click', () => {
+        // Ambil teks dari label (Satu, Dua, dst)
+        const text = card.querySelector('.angka-label').innerText;
+        
+        // Buat objek suara
+        const ucapan = new SpeechSynthesisUtterance(text);
+        
+        // Setel ke bahasa Indonesia
+        ucapan.lang = 'id-ID'; 
+        ucapan.rate = 1.0; // Kecepatan (0.1 - 10)
+        ucapan.pitch = 1.2; // Nada (biar agak imut/tinggi)
+
+        // Hentikan suara yang sedang berjalan (supaya tidak tumpang tindih)
+        window.speechSynthesis.cancel();
+        
+        // Mulai bicara
+        window.speechSynthesis.speak(ucapan);
+    });
+});
+    </script>
+
+</body>
+</html>

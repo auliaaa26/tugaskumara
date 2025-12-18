@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tampilan Skor Warna</title>
+    <link rel="stylesheet" href="scorewarna.css">
+</head>
+<body>
+
+    <div class="background-forest">
+        <div class="score-container">
+            <div class="star-row" id="starsContainer">
+                <!-- Bintang akan dimuat via JavaScript -->
+            </div>
+
+            <div class="action-row">
+                <div class="action-item">
+                    <a href="game warna.html">
+                        <img src="../hewan/game/retry.png" alt="Retry" class="icon">
+                        <p>Retry</p>
+                    </a>
+                </div>
+                <div class="action-item">
+                    <a href="../hewan/halaman awal.html">
+                        <img src="../hewan/game/home 1.png" alt="Next" class="icon">
+                        <p>Home</p>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Firebase -->
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+    <script>
+        // Firebase Configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyCLKm0aIWoGzjExMfKO76FuPbud817HbL8",
+            authDomain: "kumara-53bb1.firebaseapp.com",
+            projectId: "kumara-53bb1",
+            storageBucket: "kumara-53bb1.appspot.com",
+            messagingSenderId: "888424573775",
+            appId: "1:888424573775:web:7dd032b68b5670da85733a",
+            measurementId: "G-KMB6V21ENT"
+        };
+
+        // Initialize Firebase
+        if (!firebase.apps.length) {
+            firebase.initializeApp(firebaseConfig);
+        }
+        const auth = firebase.auth();
+        const db = firebase.firestore();
+
+        // Fungsi untuk menyimpan skor ke database
+        async function saveScoreToFirebase(gameType, stars) {
+            console.log(`💾 Mencoba menyimpan ${stars} bintang untuk ${gameType}...`);
+            
+            try {
+                const user = auth.currentUser;
+                if (!user) {
+                    console.log("⚠️ User tidak login, simpan ke localStorage saja");
+                    saveToLocalStorage(gameType, stars);
+                    return false;
+                }
+
+                const userRef = db.collection('users').doc(user.uid);
+                
+                // Update data achievements
+                await userRef.set({
+                    [`achievements.${gameType}.score`]: stars,
+                    [`achievements.${gameType}.last_played`]: firebase.firestore.FieldValue.serverTimestamp(),
+                    updated_at: firebase.firestore.FieldValue.serverTimestamp()
+                }, { merge: true });
+                
+                console.log(`✅ Skor ${stars} bintang untuk game ${gameType} berhasil disimpan!`);
+                
+                // Simpan juga ke localStorage sebagai backup
+                saveToLocalStorage(gameType, stars);
+                
+                return true;
+            } catch (error) {
+                console.error("❌ Error menyimpan skor ke Firebase:", error);
+                
+                // Fallback ke localStorage
+                saveToLocalStorage(gameType, stars);
+                
+                return false;
+            }
+        }
+
+        // Fallback ke localStorage
+        function saveToLocalStorage(gameType, stars) {
+            try {
+                let achievements = JSON.parse(localStorage.getItem('kumara_achievements')) || {};
+                achievements[gameType] = { 
+                    score: stars, 
+                    last_played: new Date().toISOString() 
+                };
+                localStorage.setItem('kumara_achievements', JSON.stringify(achievements));
+                console.log(`✅ Skor ${stars} disimpan ke localStorage untuk ${gameType}`);
+                return true;
+            } catch (error) {
+                console.error("❌ Error localStorage:", error);
+                return false;
+            }
+        }
+
+        // Saat halaman dimuat
+        document.addEventListener('DOMContentLoaded', function() {
+            // Ambil skor dari URL parameter atau default
+            const urlParams = new URLSearchParams(window.location.search);
+            let scoreFromGame = parseInt(urlParams.get('score')) || 2;
+            
+            // Pastikan skor antara 0-3
+            scoreFromGame = Math.max(0, Math.min(3, scoreFromGame));
+            
+            console.log(`🎨 Skor game warna: ${scoreFromGame} bintang`);
+            
+            // Tampilkan bintang
+            const starsContainer = document.getElementById('starsContainer');
+            starsContainer.innerHTML = '';
+            
+            for (let i = 0; i < scoreFromGame; i++) {
+                const star = document.createElement('div');
+                star.textContent = '⭐';
+                star.style.fontSize = '50px';
+                star.style.display = 'inline-block';
+                star.style.margin = '0 10px';
+                star.style.animation = `bounce ${0.5 + i * 0.1}s`;
+                starsContainer.appendChild(star);
+            }
+            
+            // Tambahkan CSS untuk animasi
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes bounce {
+                    0%, 100% { transform: translateY(0); }
+                    50% { transform: translateY(-15px); }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Simpan ke database
+            saveScoreToFirebase('warna', scoreFromGame);
+        });
+    </script>
+</body>
+</html>

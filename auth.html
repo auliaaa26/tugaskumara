@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Google Login Berhasil - Tiny Thinker</title>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        
+        .card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.1);
+            max-width: 500px;
+            width: 100%;
+        }
+        
+        .icon {
+            font-size: 4rem;
+            margin-bottom: 20px;
+        }
+        
+        .success { color: #34A853; }
+        .error { color: #dc3545; }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+        
+        p {
+            color: #666;
+            margin-bottom: 25px;
+            line-height: 1.6;
+        }
+        
+        .info-box {
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 20px 0;
+            text-align: left;
+            font-family: monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            max-height: 150px;
+            overflow-y: auto;
+        }
+        
+        .btn {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 10px;
+            font-family: 'Poppins', sans-serif;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            margin: 5px;
+        }
+        
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-secondary {
+            background: #6c757d;
+        }
+        
+        .btn-secondary:hover {
+            background: #5a6268;
+        }
+        
+        .debug-info {
+            background: #e9ecef;
+            padding: 10px;
+            border-radius: 5px;
+            margin: 10px 0;
+            font-size: 0.8rem;
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <div class="icon success" id="statusIcon">✅</div>
+        <h1 id="statusTitle">Google Authorization Berhasil!</h1>
+        <p id="statusMessage">Authorization code telah diterima dari Google.</p>
+        
+        <div class="debug-info">
+            <strong>URL Info:</strong><br>
+            <span id="urlInfo">Memuat...</span>
+        </div>
+        
+        <div class="info-box" id="infoBox">
+            Memproses authorization code...
+        </div>
+        
+        <div>
+            <button class="btn" onclick="goBackToLogin()">Kembali ke Login</button>
+            <button class="btn btn-secondary" onclick="viewConsole()">Lihat di Console</button>
+        </div>
+    </div>
+
+    <script>
+        function handleGoogleCallback() {
+            const currentUrl = window.location.href;
+            document.getElementById('urlInfo').textContent = currentUrl;
+            
+            const urlParams = new URLSearchParams(window.location.search);
+            const authCode = urlParams.get('code');
+            const error = urlParams.get('error');
+            const errorDescription = urlParams.get('error_description');
+            
+            const statusIcon = document.getElementById('statusIcon');
+            const statusTitle = document.getElementById('statusTitle');
+            const statusMessage = document.getElementById('statusMessage');
+            const infoBox = document.getElementById('infoBox');
+            
+            if (error) {
+                // Tampilkan error
+                statusIcon.textContent = '❌';
+                statusIcon.className = 'icon error';
+                statusTitle.textContent = 'Error Google Login';
+                statusMessage.textContent = 'Terjadi error saat proses authorization dengan Google.';
+                infoBox.innerHTML = `
+                    <strong>Error:</strong> ${error}<br>
+                    <strong>Description:</strong> ${errorDescription || 'Tidak ada deskripsi'}<br><br>
+                    <strong>Solusi:</strong> Pastikan Google Cloud Console setup sudah benar.
+                `;
+                
+                console.error('Google OAuth Error:', error, errorDescription);
+                
+            } else if (authCode) {
+                // Success - authorization code diterima
+                statusIcon.textContent = '✅';
+                statusIcon.className = 'icon success';
+                statusTitle.textContent = 'Authorization Berhasil!';
+                statusMessage.textContent = 'Google telah memberikan authorization code. Dalam implementasi nyata, code ini akan dikirim ke backend untuk ditukar dengan access token.';
+                infoBox.innerHTML = `
+                    <strong>Authorization Code:</strong><br>
+                    ${authCode}<br><br>
+                    <strong>Code Length:</strong> ${authCode.length} characters
+                `;
+                
+                console.log('✅ Google Authorization Code Received:', authCode);
+                console.log('📝 Dalam implementasi nyata, kirim code ini ke backend:');
+                console.log('POST /api/auth/google');
+                console.log('Body: { code: "' + authCode + '" }');
+                
+                // Simpan untuk demo
+                localStorage.setItem('google_auth_code', authCode);
+                localStorage.setItem('google_auth_time', new Date().toISOString());
+                
+            } else {
+                // Tidak ada code atau error
+                statusIcon.textContent = '❓';
+                statusIcon.className = 'icon error';
+                statusTitle.textContent = 'Status Tidak Dikenali';
+                statusMessage.textContent = 'Tidak ada authorization code atau error yang ditemukan.';
+                infoBox.textContent = 'Parameter URL tidak mengandung code atau error.';
+            }
+        }
+        
+        function goBackToLogin() {
+            window.location.href = '../index.html';
+        }
+        
+        function viewConsole() {
+            console.log('🔍 Debug Info:');
+            console.log('URL Search Params:', window.location.search);
+            console.log('Stored Auth Code:', localStorage.getItem('google_auth_code'));
+            console.log('Stored Auth Time:', localStorage.getItem('google_auth_time'));
+            alert('Check browser console untuk info detail!');
+        }
+        
+        // Jalankan saat halaman loaded
+        document.addEventListener('DOMContentLoaded', handleGoogleCallback);
+    </script>
+</body>
+</html>

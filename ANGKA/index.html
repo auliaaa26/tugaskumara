@@ -1,0 +1,244 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Game Drag & Drop</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- GAME PAGE -->
+<div id="gamePage" class="page active">
+
+  <!-- LANGIT -->
+  <div class="sky">
+
+    <!-- AWAN -->
+    <img src="assets/awan.png" class="cloud cloud-1">
+    <img src="assets/awan.png" class="cloud cloud-2">
+
+    <!-- PESAWAT + SOAL -->
+    <div class="soal-wrapper">
+      <img src="assets/pesawat.png" class="pesawat">
+      <div class="soal-text">5 + 5</div>
+    </div>
+  </div>
+
+  <div class="grass-back"></div>
+
+  <!-- GAWANG -->
+  <div class="goal-area">
+
+    <img src="assets/bendera.png" class="flag flag-right">
+
+    <img src="assets/gawang.png" class="goal-img">
+
+    <div class="goal">
+      <div class="target yellow" data-value="10">10</div>
+      <div class="target pink" data-value="8">8</div>
+      <div class="target green" data-value="12">12</div>
+    </div>
+  </div>
+
+  <!-- RUMPUT -->
+  <div class="grass"></div>
+
+  <!-- BOLA -->
+  <img src="assets/bola.png" id="ball" draggable="true">
+
+  <!-- PANAH -->
+  <img src="assets/panah.png" id="nextBtn">
+
+</div>
+
+<!-- RESULT PAGE -->
+<div id="resultPage" class="page result-bg">
+  <div class="result-box">
+    <div id="stars" class="stars"></div>
+    <p id="resultText"></p>
+
+    <div class="actions">
+      <!-- RETRY -->
+      <img src="assets/btn-retry.png" id="retryBtn" class="action-btn">
+
+      <!-- HOME -->
+      <a href="../hewan/halaman awal.html">
+        <img src="assets/btn-home.png" id="homeBtn" class="action-btn">
+      </a>
+    </div>
+
+  </div>
+</div>
+
+<!-- Firebase -->
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.22.0/firebase-firestore-compat.js"></script>
+
+<script>
+  // Firebase Configuration
+  const firebaseConfig = {
+    apiKey: "AIzaSyCLKm0aIWoGzjExMfKO76FuPbud817HbL8",
+    authDomain: "kumara-53bb1.firebaseapp.com",
+    projectId: "kumara-53bb1",
+    storageBucket: "kumara-53bb1.appspot.com",
+    messagingSenderId: "888424573775",
+    appId: "1:888424573775:web:7dd032b68b5670da85733a",
+    measurementId: "G-KMB6V21ENT"
+  };
+
+  // Initialize Firebase
+  if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+  }
+  
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+  
+  console.log("🔥 Firebase initialized for game angka");
+
+  // Fungsi untuk menyimpan skor ke database - DIPERBAIKI
+  async function saveScoreToFirebase(gameType, stars) {
+    console.log(`🚀 Memulai saveScoreToFirebase: ${gameType}, ${stars} bintang`);
+    
+    try {
+      // Cek apakah user login
+      const user = auth.currentUser;
+      console.log("👤 Current user:", user ? user.email : "No user");
+      
+      if (!user) {
+        console.warn("⚠️ User tidak login, coba login ulang...");
+        
+        // Coba login dengan token yang tersimpan
+        await auth.signInWithEmailAndPassword(
+          localStorage.getItem('kumara_user_email') || 'test@example.com',
+          localStorage.getItem('kumara_user_password') || '123456'
+        ).catch(() => {
+          console.error("❌ Tidak bisa login");
+          saveToLocalStorage(gameType, stars);
+          return false;
+        });
+        
+        // Refresh user
+        const newUser = auth.currentUser;
+        if (!newUser) {
+          console.error("❌ Masih tidak ada user setelah login");
+          saveToLocalStorage(gameType, stars);
+          return false;
+        }
+      }
+
+      const userRef = db.collection('users').doc(user.uid);
+      
+      console.log(`📝 User UID: ${user.uid}`);
+      console.log(`🎯 Menyimpan ${stars} bintang untuk ${gameType}`);
+      
+      // Data yang akan disimpan
+      const updateData = {
+        [`achievements.${gameType}`]: {
+          score: stars,
+          last_played: firebase.firestore.FieldValue.serverTimestamp()
+        },
+        last_updated: firebase.firestore.FieldValue.serverTimestamp()
+      };
+      
+      console.log("📊 Data yang akan disimpan:", updateData);
+      
+      // Gunakan transaction untuk memastikan data konsisten
+      await db.runTransaction(async (transaction) => {
+        const doc = await transaction.get(userRef);
+        
+        if (!doc.exists) {
+          // Buat dokumen baru jika belum ada
+          console.log("📄 Dokumen belum ada, membuat baru...");
+          transaction.set(userRef, {
+            email: user.email,
+            achievements: {
+              [gameType]: {
+                score: stars,
+                last_played: firebase.firestore.FieldValue.serverTimestamp()
+              }
+            },
+            created_at: firebase.firestore.FieldValue.serverTimestamp()
+          });
+        } else {
+          // Update dokumen yang sudah ada
+          transaction.update(userRef, updateData);
+        }
+      });
+      
+      console.log(`✅✅✅ SKOR ${stars} BINTANG UNTUK ${gameType} BERHASIL DISIMPAN!`);
+      
+      // Simpan juga ke localStorage sebagai backup
+      saveToLocalStorage(gameType, stars);
+      
+      // Simpan info user ke localStorage untuk debugging
+      localStorage.setItem('kumara_last_save', JSON.stringify({
+        game: gameType,
+        stars: stars,
+        timestamp: new Date().toISOString(),
+        userId: user.uid
+      }));
+      
+      return true;
+      
+    } catch (error) {
+      console.error("❌❌❌ ERROR menyimpan skor ke Firebase:", error);
+      console.error("Error code:", error.code);
+      console.error("Error message:", error.message);
+      
+      // Fallback ke localStorage
+      saveToLocalStorage(gameType, stars);
+      
+      return false;
+    }
+  }
+
+  // Fallback ke localStorage - DIPERBAIKI
+  function saveToLocalStorage(gameType, stars) {
+    try {
+      console.log(`💾 Menyimpan ke localStorage: ${gameType}, ${stars} bintang`);
+      
+      let achievements = JSON.parse(localStorage.getItem('kumara_achievements')) || {};
+      achievements[gameType] = { 
+        score: stars, 
+        last_played: new Date().toISOString(),
+        saved_locally: true
+      };
+      localStorage.setItem('kumara_achievements', JSON.stringify(achievements));
+      
+      console.log(`✅ Skor ${stars} disimpan ke localStorage untuk ${gameType}`);
+      
+      // Simpan log untuk debugging
+      const logs = JSON.parse(localStorage.getItem('kumara_logs') || '[]');
+      logs.push({
+        action: 'save_score',
+        game: gameType,
+        stars: stars,
+        timestamp: new Date().toISOString(),
+        source: 'localStorage'
+      });
+      localStorage.setItem('kumara_logs', JSON.stringify(logs));
+      
+      return true;
+    } catch (error) {
+      console.error("❌ Error localStorage:", error);
+      return false;
+    }
+  }
+
+  // Fungsi untuk debugging - tampilkan semua data yang disimpan
+  function debugSaveInfo() {
+    console.log("🔍 DEBUG INFO:");
+    console.log("Firebase Auth User:", auth.currentUser);
+    console.log("Firebase User ID:", auth.currentUser?.uid);
+    console.log("LocalStorage Achievements:", localStorage.getItem('kumara_achievements'));
+    console.log("LocalStorage Logs:", localStorage.getItem('kumara_logs'));
+  }
+</script>
+
+<!-- Script game utama -->
+<script src="script.js"></script>
+</body>
+</html>

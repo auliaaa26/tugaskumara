@@ -1,0 +1,296 @@
+/* Gaya Dasar */
+
+body {
+
+    margin: 0;
+
+    padding: 0;
+
+    overflow: hidden;
+
+    font-family: sans-serif;
+
+}
+
+/* Gaya Umum untuk Tombol Navigasi */
+.nav-btn {
+    position: absolute;
+    top: 20px;          /* Jarak dari atas layar */
+    width: 60px;        /* Atur lebar tombol */
+    height: 60px;       /* Atur tinggi tombol */
+    z-index: 200;       /* Pastikan di atas elemen apapun */
+    transition: transform 0.2s;
+}
+
+.nav-btn img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+}
+
+/* Hover Effect agar interaktif */
+.nav-btn:hover {
+    transform: scale(1.1);
+}
+
+/* Posisi Kiri Atas */
+.btn-back {
+    left: 20px;
+}
+
+/* Posisi Kanan Atas */
+.btn-next {
+    right: 20px;
+}
+
+.game-container {
+
+    position: relative;
+
+    width: 100vw;
+
+    height: 100vh;
+
+    /* MENGGUNAKAN IMAGE SEBAGAI BACKGROUND */
+
+    background-image: url("game/bg\ hewan.png");
+
+    background-size: 1300px 600px;
+
+    background-repeat: no-repeat;
+
+    background-position: center;
+
+    overflow: hidden;
+
+}
+
+
+
+/* --- KOTAK DI KIRI (SESUAI KODE ANDA) --- */
+
+.instruction-box {
+
+    position: absolute;
+
+    left: 8%;
+
+    margin-top: 150px;
+
+    margin-left: 20px;
+
+    width: 300px;
+
+    height: 300px;
+
+    padding: 15px;
+
+    background-color: rgba(255, 255, 255, 0.5);
+
+    border: 2px solid #000;
+
+    border-radius: 10px;
+
+    text-align: center;
+
+    font-size: 1.1em;
+
+    font-weight: bold;
+
+    color: #4A4A4A;
+
+    z-index: 50;
+
+    box-shadow: 5px 5px 10px rgba(0, 0, 0, 0.3);
+
+}
+
+
+
+.animal-source-area {
+
+    position: absolute;
+
+    left: 8%;
+
+    margin-top: 220px;
+
+    width: 300px;
+
+    height: 180px;
+
+    z-index: 55;
+
+    display: flex;
+
+    flex-wrap: wrap;
+
+    align-items: center;
+
+    justify-content: space-around;
+
+}
+
+
+
+.draggable-animal {
+
+    width: 40%;
+
+    height: 45%;
+
+    cursor: grab;
+
+    margin: 5px;
+
+}
+
+
+
+.draggable-animal img {
+
+    width: 150%;
+
+    height: 100%;
+
+    object-fit: contain;
+
+}
+
+
+
+/* --- SLOT TARGET (PLACEHOLDER DI ATAS BACKGROUND) --- */
+
+.animal-slot {
+
+    position: absolute;
+
+    width: 150px; /* Sesuaikan ukuran slot */
+
+    height: 150px;
+
+    text-align: center;
+
+    z-index: 10;
+
+    /* border: 2px dashed yellow; */ /* Aktifkan jika ingin melihat kotak area drop */
+
+}
+
+
+
+.animal-slot img {
+
+    width: 100%;
+
+    height: 100%;
+
+    object-fit: contain;
+
+    opacity: 0; /* Sembunyikan gambar sebelum di-drop */
+
+}
+
+
+
+/* KETIKA SUDAH DITEMPATKAN */
+
+.animal-slot img.dropped {
+
+    opacity: 1;
+
+    /* Mengubah ukuran menggunakan transform */
+
+    /* scale(1.5) berarti ukurannya menjadi 1.5x lebih besar dari aslinya */
+
+    transform: scale(0.8) translateY(-10px);
+
+    z-index: 100;
+
+}
+
+
+
+/* Sembunyikan teks label saat hewan sudah ada di sana agar tidak menumpuk */
+
+.animal-slot.filled span {
+
+    visibility: hidden;
+
+}
+
+
+
+.animal-slot span {
+
+    display: block;
+
+    background-color: white;
+
+    padding: 2px 5px;
+
+    border-radius: 5px;
+
+    font-size: 0.9em;
+
+    font-weight: bold;
+
+    margin-top: -20px;
+
+}
+
+
+
+/* --- ATUR POSISI TARGET AGAR PAS DENGAN GAMBAR BG ANDA --- */
+
+/* Silakan ubah angka % ini sesuai lokasi hewan di gambar background */
+
+
+
+#target-tiger {
+
+    top: 52%;
+    right: 25%;
+
+}
+
+
+
+#target-dolphin {
+
+    bottom: 10%;
+    left: 45%;
+
+}
+
+
+
+#target-fish {
+
+    bottom: 10px;
+    right: 25%;
+
+}
+
+
+
+#target-flamingo {
+
+    bottom: 30px;
+    right: 10px;
+
+}
+
+
+
+/* Efek Drag & Drop */
+
+.dragging { opacity: 0.5; }
+.drag-over { background: rgba(255, 255, 0, 0.2); border-radius: 50%; }
+/* Gaya tombol saat masih terkunci */
+.nav-btn.disabled {
+    opacity: 0.5;            /* Membuat tombol agak transparan */
+    cursor: not-allowed;     /* Mengubah kursor jadi tanda dilarang */
+    pointer-events: none;    /* KUNCI: Membuat elemen tidak bisa diklik sama sekali */
+    filter: grayscale(100%); /* Opsional: Membuat tombol jadi hitam putih */
+}

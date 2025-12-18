@@ -1,0 +1,374 @@
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: "Arial", sans-serif;
+  background: linear-gradient(180deg, #7b6fa1 0%, #9b8fb8 40%, #b5a8c8 70%, #c8bcd6 100%);
+  min-height: 100vh;
+  position: relative;
+  overflow-x: hidden;
+}
+
+/* Dekorasi Atas */
+.dekorasiatas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  z-index: 1;
+}
+
+.dekorasiatas img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.4;
+}
+
+/* Tombol Kembali */
+.back-button {
+  position: fixed;
+  top: 15px;
+  left: 15px;
+  width: 45px;
+  height: 45px;
+  background-color: white;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+  z-index: 1000;
+  text-decoration: none;
+  transition: transform 0.3s ease;
+}
+
+.back-button:hover {
+  transform: scale(1.1);
+}
+
+.back-button img {
+  width: 25px;
+  height: 25px;
+}
+
+/* Awan */
+.awan {
+  position: absolute;
+  top: 80px;
+  left: 10px;
+  z-index: 2;
+}
+
+.awan img {
+  width: 120px;
+  opacity: 0.8;
+}
+
+/* Label Desktop */
+.desktop-label {
+  position: fixed;
+  top: 25px;
+  right: 20px;
+  z-index: 1000;
+}
+
+.desktop-label p {
+  background-color: white;
+  color: black;
+  padding: 8px 20px;
+  border-radius: 0 10px 10px 0;
+  font-size: 14px;
+  font-weight: bold;
+  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.2);
+}
+
+/* Bintang Dekorasi */
+.star {
+  position: fixed;
+  color: rgba(255, 255, 255, 0.7);
+  animation: twinkle 3s infinite ease-in-out;
+  z-index: 1;
+  pointer-events: none;
+}
+
+@keyframes twinkle {
+  0%, 100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.3);
+  }
+}
+
+/* Container Kartu Warna */
+.container {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 20px;
+  max-width: 600px;
+  margin: 120px auto 180px;
+  padding: 0 20px;
+  position: relative;
+  z-index: 10;
+}
+
+/* Kartu */
+.card {
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.card:active {
+  transform: scale(0.95);
+}
+
+/* Frame Foto */
+.photo-frame {
+  background: white;
+  padding: 15px 10px 12px;
+  border-radius: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  transition: all 0.3s ease;
+}
+
+.card:hover .photo-frame {
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.2);
+  transform: translateY(-3px);
+}
+
+/* Kotak Warna */
+.color-box {
+  width: 100%;
+  height: 120px;
+  border-radius: 6px;
+  margin-bottom: 10px;
+}
+
+/* Warna-warna */
+.red { background-color: #dd0303; }
+.orange { background-color: #ff9013; }
+.green { background-color: #08cb00; }
+.yellow { background-color: #ffe100; }
+.blue { background-color: #1e90ff; }
+.pink { background-color: #fc63a7; }
+.purple { background-color: #62109f; }
+.brown { background-color: #4f200d; }
+.black { background-color: #000000; }
+.white { 
+  background-color: #ffffff; 
+  border: 2px solid #d0d0d0; 
+}
+
+/* Label */
+.label {
+  text-align: center;
+  font-weight: bold;
+  font-size: 14px;
+  color: #333;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Dekorasi Bawah */
+.dekorasi-bawah {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 200px;
+  z-index: 3;
+  overflow: hidden;
+}
+
+.tanah img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  position: absolute;
+  bottom: 0;
+  left: 0;
+}
+
+.pelangi {
+  position: absolute;
+  bottom: 100px;
+  right: 30px;
+  z-index: 4;
+}
+
+.pelangi img {
+  width: 120px;
+  height: auto;
+}
+
+.pohon {
+  position: absolute;
+  bottom: 0;
+  left: 40px;
+  z-index: 4;
+}
+
+.pohon img {
+  width: 100px;
+  height: auto;
+}
+
+/* Tombol Game */
+.button {
+  position: fixed;
+  bottom: 30px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  background: white;
+  padding: 10px 25px;
+  border-radius: 30px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+  text-decoration: none;
+}
+
+.button button {
+  background-color: #ffc701;
+  color: black;
+  border: none;
+  padding: 10px 30px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: bold;
+  transition: all 0.3s ease;
+}
+
+.button button:hover {
+  background-color: #ffb300;
+  transform: scale(1.05);
+}
+
+.button-icon-left {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+.button-icon-right {
+  width: 40px;
+  height: 40px;
+  object-fit: contain;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+  .container {
+    max-width: 500px;
+    gap: 15px;
+    margin: 100px auto 200px;
+  }
+
+  .color-box {
+    height: 100px;
+  }
+
+  .label {
+    font-size: 12px;
+  }
+
+  .pelangi img {
+    width: 100px;
+  }
+
+  .pohon img {
+    width: 80px;
+    left: 20px;
+  }
+
+  .button {
+    padding: 8px 20px;
+  }
+
+  .button button {
+    padding: 8px 25px;
+    font-size: 14px;
+  }
+
+  .button-icon-left,
+  .button-icon-right {
+    width: 35px;
+    height: 35px;
+  }
+}
+
+@media (max-width: 480px) {
+  .container {
+    max-width: 320px;
+    gap: 12px;
+    margin: 90px auto 180px;
+    padding: 0 15px;
+  }
+
+  .color-box {
+    height: 80px;
+  }
+
+  .photo-frame {
+    padding: 12px 8px 10px;
+  }
+
+  .label {
+    font-size: 11px;
+  }
+
+  .back-button {
+    width: 40px;
+    height: 40px;
+    top: 10px;
+    left: 10px;
+  }
+
+  .back-button img {
+    width: 20px;
+    height: 20px;
+  }
+
+  .desktop-label {
+    top: 20px;
+    right: 15px;
+  }
+
+  .desktop-label p {
+    font-size: 12px;
+    padding: 6px 15px;
+  }
+
+  .awan img {
+    width: 80px;
+  }
+
+  .pelangi {
+    right: 15px;
+    bottom: 90px;
+  }
+
+  .pelangi img {
+    width: 80px;
+  }
+
+  .pohon {
+    left: 15px;
+  }
+
+  .pohon img {
+    width: 70px;
+  }
+}

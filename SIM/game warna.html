@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<!-- index.html -->
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Game Sortir Warna Botol</title>
+    <link rel="stylesheet" href="warna.css" />
+    <style>
+      #scoreLink.disabled {
+        opacity: 0.5;
+        pointer-events: none;
+        filter: grayscale(100%);
+      }
+    </style>
+  </head>
+  <body>
+    <a href="startwarna.html">
+      <img src="../hewan/game/panah kiri.png" class="panah-nav kiri" alt="Kembali">
+    </a>
+
+    <a href="#" id="scoreLink" class="disabled">
+      <img src="../hewan/game/panah kanan.png" class="panah-nav kanan" alt="Lanjut">
+    </a>
+    
+    <canvas id="stars"></canvas>
+
+    <h1>Ayo Gabungkan Warnanya!!</h1>
+
+    <div class="game" id="game"></div>
+
+    <div id="scoreDisplay" style="
+      background: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      margin: 10px auto;
+      width: fit-content;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+      font-weight: bold;
+      color: #4a90e2;
+    ">
+      Skor: 0 bintang
+    </div>
+
+    <button id="reset">Reset Game</button>
+
+    <script src="warna.js"></script>
+    
+    <script>
+      // Script untuk menghandle tombol lanjut
+      document.addEventListener('DOMContentLoaded', function() {
+        const scoreLink = document.getElementById('scoreLink');
+        
+        // Update skor setiap 1 detik
+        setInterval(() => {
+          const scoreDisplay = document.getElementById('scoreDisplay');
+          if (scoreDisplay && typeof calculateScore === 'function') {
+            const score = calculateScore();
+            scoreDisplay.textContent = `Skor: ${score} bintang`;
+            
+            // Update warna berdasarkan skor
+            if (score === 3) {
+              scoreDisplay.style.color = '#FFD700'; // Emas
+            } else if (score === 2) {
+              scoreDisplay.style.color = '#C0C0C0'; // Perak
+            } else if (score === 1) {
+              scoreDisplay.style.color = '#CD7F32'; // Perunggu
+            } else {
+              scoreDisplay.style.color = '#4a90e2'; // Biru
+            }
+          }
+        }, 1000);
+        
+        // Handle klik pada tombol lanjut
+        scoreLink.addEventListener('click', function(e) {
+          e.preventDefault();
+          
+          // Hitung skor
+          let score = 0;
+          if (typeof calculateScore === 'function') {
+            score = calculateScore();
+          }
+          
+          console.log(`🎨 Skor game warna: ${score}`);
+          
+          // Redirect ke halaman skor dengan parameter
+          window.location.href = `scorewarna.html?score=${score}`;
+        });
+      });
+    </script>
+  </body>
+</html>
